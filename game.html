@@ -22,6 +22,12 @@
 .pitching-table td:first-child{text-align:left}
 .pitching-table .team-total{background:#edf1f3;font-weight:700}
 .linescore-scroll{overflow-x:auto}.linescore-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}.linescore-table th,.linescore-table td{border:1px solid #dce3eb;padding:10px 11px;text-align:center;white-space:nowrap}.linescore-table thead th{background:#2d62a3;color:#fff}.linescore-table tbody th{text-align:left;min-width:115px}.linescore-table .total{font-weight:800;background:#edf1f3}.linescore-note{font-size:.8rem;color:#555;line-height:1.7;margin-top:12px}
+/* パワプロ風：守備位置別の色分け */
+.scorebook-table td.position-col{font-weight:800;color:#1b2430}
+.scorebook-table td.position-pitcher{background:#f5a4a4;color:#781515}
+.scorebook-table td.position-catcher{background:#a9cef7;color:#143d78}
+.scorebook-table td.position-infield{background:#ffe49a;color:#634700}
+.scorebook-table td.position-outfield{background:#b9e8b7;color:#205b2b}
 </style>
 </head>
 <body>
@@ -177,7 +183,10 @@ async function loadScorebook(gameId, opponentName){
      return `<td class="inning-col"><div class="cell-events">${at.map(p=>scorebookAppearance(p,false,names)).join('')}</div></td>`;
     }).join('');
     const numbers=[stats.ab,stats.h,stats.rbi,stats.sb].map(v=>`<td class="stat-col">${v===null?'—':v}</td>`).join('');
-    rows.push(`<tr class="${index?'sub-row':''}"><th scope="row">${index?'':order}</th><td class="name player-col">${escapeHtml(name)}</td><td class="position-col">${escapeHtml(recordedPosition(starter,subEvents,playerId))}</td>${numbers}${cells}</tr>`);
+    const pos=recordedPosition(starter,subEvents,playerId);
+     const firstPos=pos.split('→')[0].trim();
+     const posColor=firstPos==='投'?'position-pitcher':firstPos==='捕'?'position-catcher':['一','二','三','遊'].includes(firstPos)?'position-infield':['左','中','右'].includes(firstPos)?'position-outfield':'';
+     rows.push(`<tr class="${index?'sub-row':''}"><th scope="row">${index?'':order}</th><td class="name player-col">${escapeHtml(name)}</td><td class="position-col ${posColor}">${escapeHtml(pos)}</td>${numbers}${cells}</tr>`);
    });
   }
   const unassignedSteals=[...stealByPlayer.entries()].filter(([id])=>!displayedIds.has(id));
@@ -188,7 +197,7 @@ async function loadScorebook(gameId, opponentName){
   const subNotes=events.map(e=>`<li>${escapeHtml(e.inning||'?')}回・${escapeHtml(e.order||'?')}番：${escapeHtml(names.get(String(e.previousId))||e.previousId||'不明')} → ${escapeHtml(names.get(String(e.playerId))||e.playerId||'不明')}（${escapeHtml(e.type||'交代')}／${escapeHtml(e.timing||'時点不明')}）</li>`).join('');
   const unknown=pa.filter(p=>!Number.isInteger(Number(p.order))||Number(p.order)<1||Number(p.order)>9).length;
   const unassignedNote=unassignedSteals.length?`<p>※ 打順が特定できない選手の盗塁：${unassignedSteals.map(([id,n])=>escapeHtml(names.get(id)||id)+' '+n+'件').join('、')}。チーム計には含めています。</p>`:'';
-  target.innerHTML=`<div class="scorebook-scroll"><table class="scorebook-table"><thead><tr><th>打順</th><th class="player-col">選手</th><th class="position-col">守備</th><th>打数</th><th>安打</th><th>打点</th><th>盗塁</th>${innings.map(n=>`<th>${n}回</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div><div class="scorebook-notes">${pa.length?'※ 同じイニングに複数打席がある場合は、同じ欄に順番に表示します。':'※ 打席記録は未登録です。'}${!hasRunning?'<p>※ 盗塁欄は公開APIが走塁記録に未対応のため「—」と表示しています。</p>':''}${unassignedNote}${subNotes?`<p>選手交代履歴</p><ul>${subNotes}</ul>`:''}${unknown?`<p>打順が不明な打席記録：${unknown}件（チーム計に含まれません）</p>`:''}<p>チーム計の各イニングの得点は、そのイニングの打席記録に登録された得点の合計です。実際の得点イニングと異なる場合や、代走の得点が正しく帰属しない場合があります。「その他」の打席は成績集計から除外します。守備欄は公開APIで取得できた先発・交代時の守備位置です。守備位置変更履歴がAPIに含まれない場合は反映されません。交代の正確な打席前後関係は推測していません。</p></div>`;
+  target.innerHTML=`<div class="scorebook-scroll"><table class="scorebook-table"><thead><tr><th>打順</th><th class="player-col">選手</th><th class="position-col">守備</th><th>打数</th><th>安打</th><th>打点</th><th>盗塁</th>${innings.map(n=>`<th>${n}回</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div><div class="scorebook-notes"><p>※ 守備欄の「投」は、記録システムの仕様上「投手」と表示している場合があります。実際の登板状況や守備位置とは異なる可能性があります。</p>${pa.length?'※ 同じイニングに複数打席がある場合は、同じ欄に順番に表示します。':'※ 打席記録は未登録です。'}${!hasRunning?'<p>※ 盗塁欄は公開APIが走塁記録に未対応のため「—」と表示しています。</p>':''}${unassignedNote}${subNotes?`<p>選手交代履歴</p><ul>${subNotes}</ul>`:''}${unknown?`<p>打順が不明な打席記録：${unknown}件（チーム計に含まれません）</p>`:''}<p>チーム計の各イニングの得点は、そのイニングの打席記録に登録された得点の合計です。実際の得点イニングと異なる場合や、代走の得点が正しく帰属しない場合があります。「その他」の打席は成績集計から除外します。守備欄は公開APIで取得できた先発・交代時の守備位置です。守備位置変更履歴がAPIに含まれない場合は反映されません。交代の正確な打席前後関係は推測していません。</p></div>`;
  }catch(error){console.error(error);target.innerHTML='<p class="scorebook-status">スコアブックを取得できませんでした。公開APIの設定を確認してください。</p>';const lineScore=document.getElementById('lineScore');if(lineScore)lineScore.innerHTML='<p class="scorebook-status">ラインスコアを取得できませんでした。</p>';const pitching=document.getElementById('pitching');if(pitching)pitching.innerHTML='<p class="scorebook-status">投手成績を取得できませんでした。</p>';}
 }
 

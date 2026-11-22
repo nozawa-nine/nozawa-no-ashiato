@@ -44,6 +44,24 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px}
 #pit th:nth-child(2n+4),#pit td:nth-child(2n+4){background:#edf3ef}
 /* マウスを乗せた行 */
 #bat tbody tr:hover td,#pit tbody tr:hover td{background:#dce9e1}
+/* 横スクロール時も背番号と選手名を固定 */
+#bat th:first-child,#bat td:first-child,
+#pit th:first-child,#pit td:first-child{
+  position:sticky;left:0;width:58px;min-width:58px;max-width:58px;
+  z-index:3;background:#fff;
+}
+#bat th:nth-child(2),#bat td:nth-child(2),
+#pit th:nth-child(2),#pit td:nth-child(2){
+  position:sticky;left:58px;min-width:92px;
+  z-index:2;background:#fff;
+  box-shadow:2px 0 3px #00000012;
+}
+/* 見出しはデータ行より前面に表示 */
+#bat thead th:first-child,#pit thead th:first-child{z-index:5;background:#eaf0ec}
+#bat thead th:nth-child(2),#pit thead th:nth-child(2){z-index:4;background:#eaf0ec}
+/* 行のホバー時も固定列の背景を維持 */
+#bat tbody tr:hover td:nth-child(-n+2),
+#pit tbody tr:hover td:nth-child(-n+2){background:#dce9e1}
 </style>
 </head>
 <body>

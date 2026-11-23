@@ -118,6 +118,26 @@ function scorebookStats(items,steals){
  });
  return stats;
 }
+// 各回の自チーム得点：手動指定がある回だけ自動集計より優先する。
+function effectiveInningRuns(data, innings){
+ const valid=new Set([...SB_AB_RESULTS,...SB_EXCLUDED_RESULTS]);
+ const runs=new Map(innings.map(n=>[n,0]));
+ for(const p of (data.plateAppearances||[])){
+  const n=Number(p.inning),r=Number(p.runs);
+  if(runs.has(n)&&valid.has(String(p.result||''))&&Number.isSafeInteger(r)&&r>=0){
+   runs.set(n,runs.get(n)+r);
+  }
+ }
+ const manual=data.lineScore?.ourRuns;
+ if(Array.isArray(manual))for(const n of innings){
+  const v=manual[n-1];
+  if(v!==null&&v!==undefined&&v!==''&&Number.isSafeInteger(Number(v))&&Number(v)>=0){
+   runs.set(n,Number(v));
+  }
+ }
+ return runs;
+}
+
 async function loadScorebook(gameId, opponentName){
  const target=document.getElementById('scorebook');
  try{
@@ -142,13 +162,7 @@ async function loadScorebook(gameId, opponentName){
   const innings=Array.from({length:Math.min(15,maxInning)},(_,i)=>i+1);
   const rows=[];
   const totals={ab:0,h:0,rbi:0,sb:0};
-  // 打席記録の得点をイニング別に集計（現行の得点帰属ルールに準拠）。
-  const inningRuns=new Map(innings.map(n=>[n,0]));
-  for(const p of pa){
-   const inning=Number(p.inning),runs=Number(p.runs),result=String(p.result||'').trim();
-   if(!inningRuns.has(inning)||!SB_AB_RESULTS.has(result)&&!SB_EXCLUDED_RESULTS.has(result))continue;
-   if(Number.isSafeInteger(runs)&&runs>=0)inningRuns.set(inning,inningRuns.get(inning)+runs);
-  }
+  const inningRuns=effectiveInningRuns(data,innings);
    // 先発・選手交代データに記録されている守備位置のみを表示する。
    // 守備位置変更履歴が公開APIに含まれない場合、変更後の位置は推測しない。
    const positionLabel=value=>{
@@ -193,7 +207,7 @@ async function loadScorebook(gameId, opponentName){
   if(hasRunning)totals.sb=[...stealByPlayer.values()].reduce((sum,n)=>sum+n,0);
   const teamCells=[totals.ab,totals.h,totals.rbi,hasRunning?totals.sb:'—']
    .map(v=>`<td class="stat-col">${v}</td>`).join('');
-  rows.push(`<tr class="team-total"><th colspan="3" scope="row">チーム計</th>${teamCells}${innings.map(n=>`<td class="inning-col">${effectiveInningRuns.get(n)}</td>`).join('')}</tr>`);
+  rows.push(`<tr class="team-total"><th colspan="3" scope="row">チーム計</th>${teamCells}${innings.map(n=>`<td class="inning-col">${inningRuns.get(n)}</td>`).join('')}</tr>`);
   const subNotes=events.map(e=>`<li>${escapeHtml(e.inning||'?')}回・${escapeHtml(e.order||'?')}番：${escapeHtml(names.get(String(e.previousId))||e.previousId||'不明')} → ${escapeHtml(names.get(String(e.playerId))||e.playerId||'不明')}（${escapeHtml(e.type||'交代')}／${escapeHtml(e.timing||'時点不明')}）</li>`).join('');
   const unknown=pa.filter(p=>!Number.isInteger(Number(p.order))||Number(p.order)<1||Number(p.order)>9).length;
   const unassignedNote=unassignedSteals.length?`<p>※ 打順が特定できない選手の盗塁：${unassignedSteals.map(([id,n])=>escapeHtml(names.get(id)||id)+' '+n+'件').join('、')}。チーム計には含めています。</p>`:'';
@@ -210,8 +224,8 @@ function renderLineScore(data, opponentName){
  const pitchers=Array.isArray(data.pitchingRecords)?data.pitchingRecords:[];
  const valid=new Set([...SB_AB_RESULTS,...SB_EXCLUDED_RESULTS]);
  const innings=Math.min(15,Math.max(1,Number(ls.finalInning)||7));
- const ownRuns=Array.from({length:innings},()=>0);
- for(const p of pa){const n=Number(p.inning);if(n>=1&&n<=innings&&valid.has(String(p.result||''))){const r=Number(p.runs);if(Number.isSafeInteger(r)&&r>=0)ownRuns[n-1]+=r;}}
+ const effectiveRuns=effectiveInningRuns(data,Array.from({length:innings},(_,i)=>i+1));
+ const ownRuns=Array.from({length:innings},(_,i)=>effectiveRuns.get(i+1));
  const oppRuns=Array.from({length:innings},(_,i)=>ls.opponentRuns?.[i]??null);
  const ownIsTop=ls.homeAway!=='後攻';
  const finalHalf=String(ls.finalHalf||'裏終了');

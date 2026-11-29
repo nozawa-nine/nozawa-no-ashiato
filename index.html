@@ -68,24 +68,6 @@
       font-size: 0.9rem;
     }
 
-    .stats-page-link {
-      display: inline-block;
-      margin-top: 24px;
-      padding: 12px 26px;
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      border-radius: 8px;
-      color: #fff;
-      text-decoration: none;
-      font-size: 0.95rem;
-      font-weight: 700;
-      transition: background 0.15s ease;
-    }
-
-    .stats-page-link:hover,
-    .stats-page-link:focus-visible {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
     main {
       max-width: 900px;
       margin: 0 auto;
@@ -157,29 +139,12 @@
       margin-bottom: 14px;
       padding: 20px;
 
-      border: 3px solid #d0d0d0;
-
       box-shadow:
         0 2px 10px rgba(0, 0, 0, 0.05);
 
       transition:
         transform 0.15s ease,
         box-shadow 0.15s ease;
-    }
-
-    .game-win {
-      border-color: #3574c5;
-      background: #f6f9ff;
-    }
-
-    .game-lose {
-      border-color: #d93636;
-      background: #fff7f7;
-    }
-
-    .game-draw {
-      border-color: #999;
-      background: #fafafa;
     }
 
     .game:hover {
@@ -279,6 +244,11 @@
       opacity: 0.8;
     }
 
+    .test-banner { background: #eaf2ff; border: 1px solid #b9d1fa; color: #194370; padding: 14px 17px; line-height: 1.8; border-radius: 10px; margin: 0 0 28px; font-size: .87rem; }
+    .test-banner strong { display: block; margin-bottom: 3px; }
+    .test-links { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 23px; }
+    .test-links a { color: #194370; text-decoration: underline; font-weight: 600; font-size: .9rem; }
+    .test-game-id { font-size: .75rem; color: #56677d; margin-top: 5px; text-align: center; }
     .loading {
       text-align: center;
       color: #777;
@@ -354,15 +324,12 @@
       野澤ナインの対戦記録<br>
     </p>
 
-    <a class="stats-page-link" href="stats.html">
-      個人成績一覧を見る →
-    </a>
-
   </div>
 
 </header>
 
 <main>
+  <nav class="test-links" aria-label="個人成績"><a href="stats.html">個人成績を見る</a></nav>
 
   <div class="section-heading">
     <h2>試合記録</h2>
@@ -385,7 +352,7 @@
 <script>
 
 const API_URL =
-  "https://script.google.com/macros/s/AKfycby1bvuObvvdzl6gqAzhlMQpENW7d6ZBWxz0ulKILTctJRZ9rUfZ4WzeS5TWRogfUMDt/exec";
+  "https://script.google.com/macros/s/AKfycbzq93sES0c32ta5NPsjpp67mS3e6P9Cstxj79VBWy2RjSKYt2rVwNWt8kX7vQF70McU/exec";
 
 
 async function loadGames() {
@@ -412,6 +379,10 @@ async function loadGames() {
     const games =
       await response.json();
 
+    if (!Array.isArray(games)) throw new Error('試合APIの応答が配列ではありません');
+    if (games.some(game => !/^G\d+$/.test(String(game.id || '')))) {
+      throw new Error('試合IDが未設定または不正な試合があります');
+    }
 
     /* 日付順 */
 
@@ -718,30 +689,13 @@ async function loadGames() {
             );
 
 
-          const cardResultClass =
-            scoreFor > scoreAgainst
-              ? "game-win"
-              : scoreFor < scoreAgainst
-                ? "game-lose"
-                : "game-draw";
-
-
           gameElement.className =
-            `game ${cardResultClass}`;
+            "game";
 
 
-          const detailUrl =
-
-            `game.html?date=${
-              new Date(game.date)
-                .toISOString()
-                .slice(0, 10)
-
-            }&opponent=${
-              encodeURIComponent(
-                game.opponent
-              )
-            }`;
+          // 試合日・対戦相手では同日のダブルヘッダーを特定できないため、IDで指定
+          const gameId = String(game.id);
+          const detailUrl = `game.html?gameId=${encodeURIComponent(gameId)}`;
 
 
           gameElement.innerHTML = `
@@ -817,9 +771,10 @@ async function loadGames() {
                 "
               >
 
-                試合詳細を見る →
+                試合詳細を見る
 
               </div>
+              <div class="test-game-id">試合ID：${escapeHtml(gameId)}</div>
 
             </a>
 
@@ -871,7 +826,7 @@ function escapeHtml(text) {
 
 
   div.textContent =
-    text;
+    String(text ?? '');
 
 
   return div.innerHTML;

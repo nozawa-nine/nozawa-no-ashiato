@@ -28,10 +28,18 @@
 .scorebook-table td.position-catcher{background:#a9cef7;color:#143d78}
 .scorebook-table td.position-infield{background:#ffe49a;color:#634700}
 .scorebook-table td.position-outfield{background:#b9e8b7;color:#205b2b}
+
+/* 本番APIに混ぜない独立した検証用ページ */
+.preview-banner{background:#edf4ff;border:1px solid #c6d8fa;border-radius:12px;padding:15px 18px;margin:0 0 20px;color:#173b69;line-height:1.7}
+.preview-banner strong,.preview-banner span{display:block}.preview-banner span{font-size:.87rem}
+.preview-footer{font-size:.85rem;color:#555;line-height:1.8;margin-top:30px}
+.diagnostic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.diagnostic-item{background:#f3f5f8;border-radius:8px;padding:10px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.83rem}
+.api-success{color:#176b3a;font-weight:700}.api-warning{color:#ae321e;font-weight:700}
 </style>
 </head>
 <body>
-<header><a href="index.html">← 野澤の足跡に戻る</a><h1>試合詳細</h1></header>
+<header><a href="index.html">← 試合一覧に戻る</a><h1>試合詳細</h1></header>
 <main><div id="content"><div class="loading">試合情報を読み込んでいます……</div></div></main>
 <footer>© 野澤ナイン</footer>
 <script>
@@ -46,8 +54,13 @@ async function loadGame(){
  try{
   const response=await fetch(API_URL);if(!response.ok)throw new Error('試合情報の取得失敗');
   const games=await response.json();if(!Array.isArray(games))throw new Error('試合情報の形式が不正');
-  const params=new URLSearchParams(location.search),targetDate=params.get('date'),targetOpponent=params.get('opponent'),targetId=params.get('id');
-  const game=targetId?games.find(g=>String(g.id||'')===targetId):games.find(g=>dateKey(g.date)===targetDate&&g.opponent===targetOpponent);
+  const params=new URLSearchParams(location.search),targetDate=params.get('date'),targetOpponent=params.get('opponent'),targetId=params.get('gameId')||params.get('id');
+  // 既存のブックマーク（日付+相手）にも対応するが、同日同相手は推測せずエラーにする。
+  const candidates=targetId
+    ? games.filter(g=>String(g.id||'')===targetId)
+    : games.filter(g=>dateKey(g.date)===targetDate&&g.opponent===targetOpponent);
+  if(candidates.length>1)throw new Error('同日・同対戦相手の試合が複数あります。試合IDを指定してください。');
+  const game=candidates[0];
   if(!game)throw new Error('試合が見つかりません');
   const {year,month,day}=displayDate(game.date),scoreFor=Number(game.scoreFor),scoreAgainst=Number(game.scoreAgainst);
   const resultClass=scoreFor>scoreAgainst?'win':scoreFor<scoreAgainst?'lose':'draw',resultText=scoreFor>scoreAgainst?'WIN':scoreFor<scoreAgainst?'LOSE':'DRAW';
@@ -55,17 +68,34 @@ async function loadGame(){
   content.innerHTML=`
    <div class="date">${year}年${month}月${day}日</div>
    <div class="result"><div class="teams"><div class="team">野澤ナイン</div><div class="score">${scoreFor}<span class="vs"> - </span>${scoreAgainst}</div><div class="team">${escapeHtml(game.opponent)}</div></div><div class="result-label ${resultClass}">${resultText}</div></div>
-   <section class="section"><h2 class="section-title">ラインスコア</h2><div class="card" id="lineScore"><p class="scorebook-status">ラインスコアを読み込んでいます……</p></div></section>
-   <section class="section"><h2 class="section-title">スコアブック</h2><div class="card" id="scorebook"><p class="scorebook-status">スコアブックを読み込んでいます……</p></div></section>
-   <section class="section"><h2 class="section-title">投手成績</h2><div class="card" id="pitching"><p class="scorebook-status">投手成績を読み込んでいます……</p></div></section>
+   <details class="section"><summary style="cursor:pointer;color:#666;font-size:.85rem">データ取得状況を確認</summary><div class="card" id="apiStatus"><p class="scorebook-status">確認中……</p></div></details>
+   <section class="section"><h2 class="section-title">ラインスコア</h2><div class="card" id="lineScore"><p class="scorebook-status">読み込み中……</p></div></section>
+   <section class="section"><h2 class="section-title">スコアブック</h2><div class="card" id="scorebook"><p class="scorebook-status">読み込み中……</p></div></section>
+   <section class="section"><h2 class="section-title">投手成績</h2><div class="card" id="pitching"><p class="scorebook-status">読み込み中……</p></div></section>
    ${video?`<section class="section"><h2 class="section-title">試合動画</h2><div class="card"><a class="video-button" href="${escapeHtml(video)}" target="_blank" rel="noopener noreferrer">YouTubeで試合を見る</a></div></section>`:''}
    ${game.memo?`<section class="section"><h2 class="section-title">試合メモ</h2><div class="card"><div class="memo">${escapeHtml(game.memo)}</div></div></section>`:''}
    ${photo?`<section class="section"><h2 class="section-title">試合写真</h2><div class="card"><a class="photo-link" href="${escapeHtml(photo)}" target="_blank" rel="noopener noreferrer"><img class="photo" src="${escapeHtml(photo)}" alt="試合写真" loading="lazy"></a></div></section>`:''}
    <section class="section"><h2 class="section-title">試合情報</h2><div class="card"><div class="info-row"><span class="info-label">試合日</span><span>${year}/${month}/${day}</span></div><div class="info-row"><span class="info-label">対戦相手</span><span>${escapeHtml(game.opponent)}</span></div><div class="info-row"><span class="info-label">試合会場</span><span>${escapeHtml(game.venue||'未登録')}</span></div><div class="info-row"><span class="info-label">得点</span><span>${scoreFor}</span></div><div class="info-row"><span class="info-label">失点</span><span>${scoreAgainst}</span></div></div></section>
    <a class="back-button" href="index.html">← 試合一覧に戻る</a>`;
-  if(!/^G\d+$/.test(String(game.id||''))){document.getElementById('lineScore').textContent='試合IDを取得できません。';document.getElementById('scorebook').innerHTML='<p class="scorebook-status">試合IDを取得できません。試合情報APIに id を追加するとスコアブックを表示できます。</p>';document.getElementById('pitching').innerHTML='<p class="scorebook-status">試合IDを取得できません。</p>';return;}
- await loadScorebook(String(game.id), game.opponent);
- }catch(error){console.error(error);content.innerHTML='<div class="error">試合情報を読み込めませんでした。</div>';}
+  if(!/^G\d+$/.test(String(game.id||''))){document.getElementById('scorebook').innerHTML='<p class="scorebook-status">試合IDを取得できません。試合情報APIに id を追加するとスコアブックを表示できます。</p>';return;}
+  await loadScorebook(String(game.id),String(game.opponent||'対戦相手'));
+ }catch(error){console.error(error);content.innerHTML='<div class="error">試合情報を読み込めませんでした：'+escapeHtml(error.message||error)+'</div>';}
+}
+
+function showApiStatus(data){
+ const target=document.getElementById('apiStatus');
+ if(!target)return;
+ const features=[
+  ['先発',Array.isArray(data.starters),data.starters?.length],
+  ['打席記録',Array.isArray(data.plateAppearances),data.plateAppearances?.length],
+  ['選手交代履歴',Array.isArray(data.events),data.events?.length],
+  ['守備位置変更履歴',Array.isArray(data.positionChanges),data.positionChanges?.length],
+  ['走塁記録',Array.isArray(data.baserunningRecords),data.baserunningRecords?.length],
+  ['投手記録',Array.isArray(data.pitchingRecords),data.pitchingRecords?.length],
+  ['ラインスコア',Object.prototype.hasOwnProperty.call(data,'lineScore'),data.lineScore ? '登録あり' : '未登録'],
+  ['手動の回別得点',Array.isArray(data.lineScore?.ourRuns),Array.isArray(data.lineScore?.ourRuns) ? '取得可' : 'API未対応または未登録']
+ ];
+ target.innerHTML='<p class="api-success">接続成功：'+escapeHtml(data.gameId)+'</p><div class="diagnostic-grid">'+features.map(([name,available,count])=>'<div class="diagnostic-item"><span>'+escapeHtml(name)+'</span><strong class="'+(available?'':'api-warning')+'">'+(available?escapeHtml(count):'API未対応')+'</strong></div>').join('')+'</div><p class="scorebook-status">「API未対応」の表示は、HTMLの読み込み失敗とは異なります。取得対象のAPIコードを別途確認する必要があります。</p>';
 }
 // 打席結果の色分け。失策・野選・犠打などを安打と誤判定しない。
 function scorebookResultClass(result){
@@ -145,12 +175,14 @@ async function loadScorebook(gameId, opponentName){
   if(!res.ok)throw new Error('HTTP '+res.status);
   const data=await res.json();
   if(data.ok!==true||String(data.gameId)!==gameId)throw new Error(data.error||'APIの応答が不正です');
+  showApiStatus(data);
   const names=new Map((data.players||[]).map(p=>[String(p.id),String(p.name)]));
   renderPitching(data);
  renderLineScore(data, opponentName);
   const starters=(data.starters||[]).slice().sort((a,b)=>Number(a.order)-Number(b.order));
   const pa=(data.plateAppearances||[]).slice().sort((a,b)=>Number(a.inning)-Number(b.inning)||Number(a.sequence)-Number(b.sequence));
   const events=(data.events||[]).slice().sort((a,b)=>Number(a.sequence)-Number(b.sequence));
+  const positionChanges=Array.isArray(data.positionChanges)?data.positionChanges.slice().sort((a,b)=>Number(a.sequence)-Number(b.sequence)):[];
   const hasRunning=Array.isArray(data.baserunningRecords);
   const br=hasRunning?data.baserunningRecords:[];
   if(starters.length===0&&pa.length===0){target.innerHTML='<p class="scorebook-status">スコアブックはまだ登録されていません。</p>';return;}
@@ -163,8 +195,8 @@ async function loadScorebook(gameId, opponentName){
   const rows=[];
   const totals={ab:0,h:0,rbi:0,sb:0};
   const inningRuns=effectiveInningRuns(data,innings);
-   // 先発・選手交代データに記録されている守備位置のみを表示する。
-   // 守備位置変更履歴が公開APIに含まれない場合、変更後の位置は推測しない。
+   // 先発・選手交代・守備位置変更の台帳にある位置の遷移を表示する。
+   // 同回の打席前後に厳密に割り付けるものではない。
    const positionLabel=value=>{
     const text=String(value??'').trim();
     const aliases={'ピッチャー':'投','キャッチャー':'捕','ファースト':'一','セカンド':'二','サード':'三','ショート':'遊','レフト':'左','センター':'中','ライト':'右',
@@ -175,7 +207,12 @@ async function loadScorebook(gameId, opponentName){
     const history=[];
     if(String(starter?.playerId??'')===playerId&&starter?.position)history.push(positionLabel(starter.position));
     for(const e of subEvents){if(String(e.playerId??'')===playerId&&e.position)history.push(positionLabel(e.position));}
-    return [...new Set(history)].join('→')||'—';
+    for(const e of positionChanges){
+      if(String(e.player1??'')===playerId&&e.after1)history.push(positionLabel(e.after1));
+      if(String(e.player2??'')===playerId&&e.after2)history.push(positionLabel(e.after2));
+    }
+    // 同じ位置の連続重複だけを除去する。元の位置へ戻る再変更は維持する。
+    return history.filter((x,i)=>i===0||x!==history[i-1]).join('→')||'—';
    };
   const displayedIds=new Set();
   for(let order=1;order<=9;order++){
@@ -209,10 +246,11 @@ async function loadScorebook(gameId, opponentName){
    .map(v=>`<td class="stat-col">${v}</td>`).join('');
   rows.push(`<tr class="team-total"><th colspan="3" scope="row">チーム計</th>${teamCells}${innings.map(n=>`<td class="inning-col">${inningRuns.get(n)}</td>`).join('')}</tr>`);
   const subNotes=events.map(e=>`<li>${escapeHtml(e.inning||'?')}回・${escapeHtml(e.order||'?')}番：${escapeHtml(names.get(String(e.previousId))||e.previousId||'不明')} → ${escapeHtml(names.get(String(e.playerId))||e.playerId||'不明')}（${escapeHtml(e.type||'交代')}／${escapeHtml(e.timing||'時点不明')}）</li>`).join('');
+  const positionNotes=positionChanges.map(e=>`<li>${escapeHtml(e.inning||'?')}回（${escapeHtml(e.timing||'時点不明')}）：${escapeHtml(names.get(String(e.player1))||e.player1||'不明')} ${escapeHtml(positionLabel(e.before1))}→${escapeHtml(positionLabel(e.after1))} ／ ${escapeHtml(names.get(String(e.player2))||e.player2||'不明')} ${escapeHtml(positionLabel(e.before2))}→${escapeHtml(positionLabel(e.after2))}</li>`).join('');
   const unknown=pa.filter(p=>!Number.isInteger(Number(p.order))||Number(p.order)<1||Number(p.order)>9).length;
   const unassignedNote=unassignedSteals.length?`<p>※ 打順が特定できない選手の盗塁：${unassignedSteals.map(([id,n])=>escapeHtml(names.get(id)||id)+' '+n+'件').join('、')}。チーム計には含めています。</p>`:'';
-  target.innerHTML=`<div class="scorebook-scroll"><table class="scorebook-table"><thead><tr><th>打順</th><th class="player-col">選手</th><th class="position-col">守備</th><th>打数</th><th>安打</th><th>打点</th><th>盗塁</th>${innings.map(n=>`<th>${n}回</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div><div class="scorebook-notes"><p>※ 守備欄の「投」は、記録システムの仕様上「投手」と表示している場合があります。実際の登板状況や守備位置とは異なる可能性があります。</p>${pa.length?'※ 同じイニングに複数打席がある場合は、同じ欄に順番に表示します。':'※ 打席記録は未登録です。'}${!hasRunning?'<p>※ 盗塁欄は公開APIが走塁記録に未対応のため「—」と表示しています。</p>':''}${unassignedNote}${subNotes?`<p>選手交代履歴</p><ul>${subNotes}</ul>`:''}${unknown?`<p>打順が不明な打席記録：${unknown}件（チーム計に含まれません）</p>`:''}<p>チーム計の各イニングの得点は、手動指定した回はその得点を優先し、空欄の回は打席記録から集計しています。実際の得点イニングと異なる場合や、代走の得点が正しく帰属しない場合があります。「その他」の打席は成績集計から除外します。守備欄は公開APIで取得できた先発・交代時の守備位置です。守備位置変更履歴がAPIに含まれない場合は反映されません。交代の正確な打席前後関係は推測していません。</p></div>`;
- }catch(error){console.error(error);target.innerHTML='<p class="scorebook-status">スコアブックを取得できませんでした。公開APIの設定を確認してください。</p>';const lineScore=document.getElementById('lineScore');if(lineScore)lineScore.innerHTML='<p class="scorebook-status">ラインスコアを取得できませんでした。</p>';const pitching=document.getElementById('pitching');if(pitching)pitching.innerHTML='<p class="scorebook-status">投手成績を取得できませんでした。</p>';}
+  target.innerHTML=`<div class="scorebook-scroll"><table class="scorebook-table"><thead><tr><th>打順</th><th class="player-col">選手</th><th class="position-col">守備</th><th>打数</th><th>安打</th><th>打点</th><th>盗塁</th>${innings.map(n=>`<th>${n}回</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div><div class="scorebook-notes"><p>※ 守備欄の「投」は、記録システムの仕様上「投手」と表示している場合があります。実際の登板状況や守備位置とは異なる可能性があります。</p>${pa.length?'※ 同じイニングに複数打席がある場合は、同じ欄に順番に表示します。':'※ 打席記録は未登録です。'}${!hasRunning?'<p>※ 盗塁欄は公開APIが走塁記録に未対応のため「—」と表示しています。</p>':''}${unassignedNote}${subNotes?`<p>選手交代履歴</p><ul>${subNotes}</ul>`:''}${positionNotes?`<p>守備位置変更履歴</p><ul>${positionNotes}</ul>`:''}${unknown?`<p>打順が不明な打席記録：${unknown}件（チーム計に含まれません）</p>`:''}<p>チーム計の各イニングの得点は、手動指定した回はその得点を優先し、空欄の回は打席記録から集計しています。実際の得点イニングと異なる場合や、代走の得点が正しく帰属しない場合があります。「その他」の打席は成績集計から除外します。守備欄は先発・交代・守備位置変更の記録を順に表示します。交代・守備変更の正確な打席前後関係は推測していません。</p></div>`;
+ }catch(error){console.error(error);const status=document.getElementById('apiStatus');if(status)status.innerHTML='<p class="api-warning">公開APIからデータを取得できませんでした：'+escapeHtml(error.message||error)+'</p>';target.innerHTML='<p class="scorebook-status">スコアブックを取得できませんでした。公開APIの設定を確認してください。</p>';const lineScore=document.getElementById('lineScore');if(lineScore)lineScore.innerHTML='<p class="scorebook-status">ラインスコアを取得できませんでした。</p>';const pitching=document.getElementById('pitching');if(pitching)pitching.innerHTML='<p class="scorebook-status">投手成績を取得できませんでした。</p>';}
 }
 
 
@@ -222,7 +260,6 @@ function renderLineScore(data, opponentName){
  if(!ls){target.innerHTML='<p class="scorebook-status">ラインスコアは未登録です。</p>';return;}
  const pa=Array.isArray(data.plateAppearances)?data.plateAppearances:[];
  const pitchers=Array.isArray(data.pitchingRecords)?data.pitchingRecords:[];
- const valid=new Set([...SB_AB_RESULTS,...SB_EXCLUDED_RESULTS]);
  const innings=Math.min(15,Math.max(1,Number(ls.finalInning)||7));
  const effectiveRuns=effectiveInningRuns(data,Array.from({length:innings},(_,i)=>i+1));
  const ownRuns=Array.from({length:innings},(_,i)=>effectiveRuns.get(i+1));
@@ -249,7 +286,7 @@ function renderLineScore(data, opponentName){
  target.innerHTML=`<div class="linescore-scroll"><table class="linescore-table"><thead><tr><th>チーム</th>${cols}<th>計</th><th>H</th><th>E</th></tr></thead><tbody>${ownIsTop?own+opp:opp+own}</tbody></table></div><div class="linescore-note">${note}${mismatch}<p>※ 野澤ナインの各回得点は、手動指定した回のみその得点を優先し、それ以外は打席記録から集計しています。代走などによる得点帰属のずれがある場合は、公式得点欄で合計を補正してください。相手の失策は「失策出塁」件数に補正値を加算しています。</p></div>`;
 }
 
-// 公開APIの投手記録を登板順で表示する。投球数は保存されていないため表示しない。
+// 公開APIの投手記録を登板順で表示する。投球数は登録がある場合に表示する。
 function renderPitching(data){
  const target=document.getElementById('pitching');
  if(!target)return;
@@ -278,6 +315,7 @@ function renderPitching(data){
 }
 
 loadGame();
+
 </script>
 </body>
 </html>

@@ -18,7 +18,7 @@
 .api-info{font-size:12px;color:#666;margin-top:8px}
 #year[hidden],#yearLabel[hidden],[hidden]{display:none!important}
 </style></head><body>
-<header><a href="index.html">← 野澤の足跡に戻る</a><h1>個人成績</h1></header>
+<header><a href="index.html">← 野澤の足跡に戻る</a><h1>個人成績</h1><p><a href="titles.html" style="color:#dbeafe">年度別タイトル・歴代記録を見る</a>　／　<a href="trends.html" style="color:#dbeafe">個人成績の推移グラフを見る</a></p></header>
 <main><section class="card"><h2>集計範囲</h2><div class="controls"><label for="scope">期間</label><select id="scope"><option value="all">通算</option><option value="year">年度別</option></select><label for="year" id="yearLabel" hidden>年度</label><select id="year" hidden></select><button id="reload">集計する</button></div><p class="muted" id="status">読み込み中……</p><p class="muted">年度は1月〜12月。得点※は暫定値。「その他」の打席は集計対象外です。防御率は9回換算・7回換算を併記しています。</p></section>
 <section class="card"><h2>打撃・走塁成績</h2><p class="sort-hint">初期表示は背番号順。項目名をクリックすると並べ替えできます（降順 ⇄ 昇順）。選手名から年度別成績へ移動できます。</p><div class="scroll"><table id="bat"></table></div></section>
 <section class="card"><h2>投手成績</h2><p class="sort-hint">初期表示は背番号順。項目名をクリックすると並べ替えできます（降順 ⇄ 昇順）。</p><div class="scroll"><table id="pit"></table></div></section></main><footer>© 野澤ナイン</footer>

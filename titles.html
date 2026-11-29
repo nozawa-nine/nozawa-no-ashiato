@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年度別・通算タイトル／歴代記録｜野澤の足跡</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Yu Gothic",sans-serif;background:#f3f4f6;color:#17212c;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}a{color:#255b95}a:hover{text-decoration-thickness:2px}header{background:#111;color:white;text-align:center;padding:27px 16px 33px}header nav{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:.84rem}header nav a{color:#d8e1e9;text-decoration:none}header h1{font-size:clamp(1.55rem,4vw,2.25rem);margin:16px 0 8px}header p{color:#c7d0da;font-size:.9rem;margin:0}main{max-width:1140px;margin:0 auto;padding:24px 16px 65px}.notice{padding:14px 17px;background:#eaf2ff;border:1px solid #bad2fa;color:#254771;border-radius:12px;line-height:1.8;font-size:.86rem;margin-bottom:18px}.card{background:white;border-radius:14px;box-shadow:0 3px 14px #131b2a0a;padding:19px;margin-bottom:20px}.section-title{border-left:5px solid #171717;padding-left:11px;font-size:1.22rem;margin:29px 0 14px}.controls{display:grid;grid-template-columns:1.15fr 1fr 1fr auto;gap:13px;align-items:end}.control label{font-weight:700;font-size:.83rem;display:block;margin:0 0 6px}.control select{width:100%;padding:10px 11px;border:1px solid #cbd4de;border-radius:7px;background:white;font:inherit;min-height:44px}.button{border:0;background:#255b95;color:white;padding:12px 15px;border-radius:7px;font:inherit;cursor:pointer;font-weight:700;min-height:44px}.hint{color:#667486;font-size:.81rem;line-height:1.8;margin:10px 0 0}.status{font-size:.85rem;color:#44536a;margin:0 0 16px;line-height:1.75}.status.error{color:#a11e2a}.pills{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.pill{background:#edf2f6;padding:9px 13px;border-radius:8px;font-size:.83rem}.pill strong{font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.award{border:1px solid #e1e7ed;background:white;border-radius:12px;padding:15px;min-height:132px}.award h3{font-size:.86rem;color:#627187;margin:0 0 12px;font-weight:700}.award .value{font-weight:800;font-size:1.65rem;line-height:1.2;font-variant-numeric:tabular-nums}.award .people{margin-top:7px;font-size:.91rem;line-height:1.65;font-weight:600;word-break:break-word}.award .explain{font-size:.75rem;color:#6d7786;margin-top:9px;line-height:1.6}.award .empty{color:#79838e;font-size:1rem}
+/* 年度別・歴代記録の上位3位を共通の順位カードで表示する */
+.rank-list{display:flex;flex-direction:column;gap:8px}
+/* すべての順位を「順位｜中央の選手名｜右の記録値」の横一列にそろえる。
+   左右の列を同じ幅にすることで、選手名の中心はカード全体の中心と一致する。 */
+.rank-row{display:grid;grid-template-columns:68px minmax(0,1fr) 68px;align-items:center;gap:8px;padding:9px 10px;border:1px solid #e2e7ee;border-radius:9px;background:#f7f9fb;min-width:0}
+.rank-row.rank-first{padding:13px 10px;border-color:#e7cf88;background:linear-gradient(115deg,#fff7de,#fffdf6);box-shadow:0 2px 6px #b18a2e12}
+.rank-place{font-weight:800;color:#67768a;text-align:center;white-space:nowrap;font-size:.9rem}
+.rank-first .rank-place{font-size:1.22rem;color:#986609}
+.rank-names{font-size:.83rem;line-height:1.55;font-weight:650;min-width:0;overflow-wrap:anywhere;text-align:center}
+.rank-first .rank-names{font-size:1rem}
+.rank-names .year{font-size:.74rem;font-weight:500;color:#6e7a8c;white-space:nowrap}
+.rank-value{font-size:1.1rem;font-weight:800;white-space:nowrap;text-align:right;justify-self:end;font-variant-numeric:tabular-nums;min-width:0}
+.rank-first .rank-value{font-size:1.8rem;color:#603e00}
+.rank-note{margin-top:12px;font-size:.76rem;color:#6d7786;line-height:1.65}
+.record{display:block!important;background:white!important;padding:14px!important}
+.record .name{font-size:.88rem!important;margin-bottom:11px;color:#4d596c}
+.record .rank-row.rank-first{padding:12px 10px}
+.group-label{font-size:1rem;margin:15px 0 10px}.subtle{color:#667486;font-size:.8rem;line-height:1.8}.historical-section{margin-top:8px}.record-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.record{background:#f6f8fa;border:1px solid #e5e9ee;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between}.record .name{font-size:.84rem;font-weight:700;color:#4d596c}.record .leader{font-size:.82rem;line-height:1.65}.record .top{font-size:1.25rem;font-weight:800;text-align:right;white-space:nowrap}.record .year{font-size:.76rem;color:#687588;font-weight:600}.minor-link{color:#3a6598;font-weight:600}footer{text-align:center;font-size:.78rem;color:#89929e;padding:24px}.hidden{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls .button{width:100%}}
+@media(max-width:570px){.grid,.record-list,.controls{grid-template-columns:1fr}.award{min-height:100px}.card{padding:15px}.rank-row{grid-template-columns:64px minmax(0,1fr) 64px;gap:6px}.rank-first .rank-value{font-size:1.55rem}}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="index.html">← 試合一覧</a><a href="stats.html">個人成績一覧</a><a href="opponents.html">対戦相手別戦績</a><a href="trends.html">個人成績の推移</a></nav>
+<h1>年度別・通算タイトル／歴代記録</h1><p>全年度の合算成績と、年度ごとの記録を切り替えて振り返る</p>
+</header>
+<main>
+<div class="notice"><strong>読み取り専用</strong>　既存の公開個人成績APIから集計します。記録データの保存・変更は行いません。タイトル・規定数はチーム内で検討するための暫定ルールであり、公式表彰を意味しません。</div>
+<section class="card" aria-labelledby="settings-title">
+<h2 id="settings-title" class="group-label">表示条件</h2>
+<div class="controls">
+<div class="control"><label for="year">集計期間</label><select id="year" disabled><option>成績を取得中…</option></select></div>
+<div class="control"><label for="paRule">規定打席（1試合当たり）</label><select id="paRule"><option value="0">規定なし（参考）</option><option value="1">1.0打席</option><option value="2" selected>2.0打席</option><option value="3.1">3.1打席</option></select></div>
+<div class="control"><label for="ipRule">規定投球回（1試合当たり）</label><select id="ipRule"><option value="0">規定なし（参考）</option><option value="0.5">0.5回</option><option value="1" selected>1.0回</option><option value="2">2.0回</option></select></div>
+<button id="reload" class="button" type="button">データを再取得</button>
+</div>
+<p class="hint">規定数は対象試合数を基準に切り上げます。投球回は実際のアウト数で判定します。チーム試合数が通算26試合なら、初期基準は規定打席52、規定投球回26回（78アウト）です。「規定なし」は参考ランキング用で、正式なタイトル受賞資格を意味しません。</p>
+</section>
+<p class="status" id="status" role="status">成績を取得しています……</p>
+<div id="app" hidden>
+<div class="pills" id="summary" aria-live="polite"></div>
+<h2 class="section-title" id="yearTitle">通算タイトル（全年度・上位3位）</h2>
+<section class="card" aria-label="期間別タイトル">
+<h3 class="group-label">打撃・走塁タイトル</h3><div class="grid" id="yearBat"></div>
+<h3 class="group-label">投手タイトル</h3><div class="grid" id="yearPitch"></div>
+<p class="hint">「通算」を選ぶと全年度の記録を合算して上位3位を表示します。打率・出塁率・OPS・防御率は年度ごとの数値の平均ではなく、通算の打数・安打・投球アウト数などから再計算します。各部門の上位3位まで掲載します。同率・同数は同順位で全員表示し、次順位を繰り下げます（1位が2人なら次は3位）。0件の選手は最多記録の受賞者にしません。率系は規定数を満たす選手のみ対象です。表示は小数第3位まで、順位判定は丸め前の数値で行います。</p>
+</section>
+<h2 class="section-title">歴代記録（通算・上位3位／比較用）</h2>
+<section class="card historical-section"><p class="subtle" id="careerHelp"></p><div class="record-list" id="careerRecords"></div></section>
+<h2 class="section-title">歴代記録（単年度・上位3位）</h2>
+<section class="card historical-section"><p class="subtle">各選手の各年度成績から上位3位を選びます。同じ選手が複数年度で入賞する場合もあります。率系にはその年の規定数を適用します。</p><div class="record-list" id="seasonRecords"></div></section>
+<section class="card"><h2 class="group-label">記録の取り扱い</h2>
+<p class="subtle">得点・打点などは入力済みの打席記録に基づきます。打席結果が「その他」のものは集計対象外です。勝利投手、セーブ、失策数、出場試合数の打撃部門については現行の公開個人成績APIに値がないため集計しません。年度は暦年（1月〜12月）です。</p>
+<p class="subtle">防御率は<strong>7回換算</strong>を年度タイトルに採用しています。通算・単年度の歴代記録にも同じ換算を使います。最少防御率では自責点0・投球回0の投手を対象にせず、規定投球回を満たす必要があります。</p>
+</section>
+</div>
+</main><footer>© 野澤ナイン｜野澤の足跡</footer>
+<script>
+'use strict';
+// 現在の公開個人成績API。読み取り専用の GET のみを実行。
+const STATS_API_URL='https://script.google.com/macros/s/AKfycbywwCt64Kf-1AsbwuSbkH0Ch04REDeoViQ4C7vWLHPQHQ60QM4L5_2387irVW_sOlLMMQ/exec';
+const $=id=>document.getElementById(id);
+let career=null, seasons=new Map(), failedYears=[], token=0;
+const integer=(v)=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
+const nameOf=p=>String(p?.name||p?.id||'名前未設定');
+function playerLink(p){const a=document.createElement('a');a.href='player.html?id='+encodeURIComponent(String(p.id||''));a.textContent=nameOf(p);return a;}
+function create(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x;}
+function rules(data){
+ const games=Math.max(0,integer(data.gameCount));
+ const pa=Math.ceil(games*Number($('paRule').value)-1e-9);
+ const outs=Math.ceil(games*Number($('ipRule').value)*3-1e-9);
+ return {games,pa,outs};
+}
+function ratio(p,key){
+ const n=k=>integer(p[k]);const s=p.pitching||{};
+ if(key==='AVG')return n('AB')>0?n('H')/n('AB'):null;
+ if(key==='OBP'){const den=n('AB')+n('BB')+n('HBP')+n('SF');return den>0?(n('H')+n('BB')+n('HBP'))/den:null;}
+ if(key==='SLG')return n('AB')>0?n('TB')/n('AB'):null;
+ if(key==='OPS'){const obp=ratio(p,'OBP'),slg=ratio(p,'SLG');return obp===null||slg===null?null:obp+slg;}
+ if(key==='ERA7')return integer(s.outs)>0?integer(s.ER)*21/integer(s.outs):null;
+ return null;
+}
+const statSpecs={
+ H:{name:'最多安打',kind:'bat',field:'H'},HR:{name:'最多本塁打',kind:'bat',field:'HR'},RBI:{name:'最多打点',kind:'bat',field:'RBI'},SB:{name:'最多盗塁',kind:'bat',field:'SB'},R:{name:'最多得点（暫定）',kind:'bat',field:'R'},doubles:{name:'最多二塁打',kind:'bat',field:'doubles'},
+ AVG:{name:'首位打者',kind:'bat',ratio:true},OBP:{name:'最高出塁率',kind:'bat',ratio:true},OPS:{name:'最高OPS',kind:'bat',ratio:true},
+ SO:{name:'最多奪三振',kind:'pitch',field:'SO'},G:{name:'最多登板（記録件数）',kind:'pitch',field:'G'},ERA7:{name:'最優秀防御率（7回換算）',kind:'pitch',ratio:true,asc:true}
+};
+const battingKeys=['AVG','H','HR','RBI','SB','R','doubles','OBP','OPS'];
+const pitchingKeys=['ERA7','SO','G'];
+function metric(p,spec,rule){
+ if(spec.kind==='pitch'){
+   const s=p.pitching||{};
+   if(spec.ratio&&integer(s.outs)<rule.outs)return null;
+   if(spec.ratio)return ratio(p,'ERA7');
+   return integer(s[spec.field]);
+ }
+ if(spec.ratio){if(integer(p.PA)<rule.pa)return null;return ratio(p,Object.keys(statSpecs).find(k=>statSpecs[k]===spec));}
+ return integer(p[spec.field]);
+}
+function formatMetric(v,spec){if(v===null||v===undefined)return '—';return spec.ratio?Number(v).toFixed(3):Number(v).toLocaleString('ja-JP');}
+/** 対象期間の全選手から、表彰条件を満たす成績を取得する。 */
+function eligibleEntries(data,key,year=null){
+ const spec=statSpecs[key],rule=rules(data);
+ return (data.players||[]).map(player=>({player,value:metric(player,spec,rule),year}))
+  .filter(x=>x.value!==null&&Number.isFinite(x.value)&&(spec.ratio||x.value>0));
+}
+/** 同数は同順位、次の順位は同順位の人数ぶん繰り下げる（例：1位2人→3位）。 */
+function rankGroups(entries,spec,maxRank=3){
+ const sorted=[...entries].sort((a,b)=>{
+  const diff=spec.asc?a.value-b.value:b.value-a.value;
+  if(Math.abs(diff)>1e-10)return diff;
+  return nameOf(a.player).localeCompare(nameOf(b.player),'ja');
+ });
+ const groups=[];
+ for(const x of sorted){
+  const last=groups[groups.length-1];
+  if(last&&Math.abs(last.value-x.value)<1e-10){last.entries.push(x);continue;}
+  const rank=last?last.rank+last.entries.length:1;
+  if(rank>maxRank)break;
+  groups.push({rank,value:x.value,entries:[x]});
+ }
+ return groups;
+}
+function rankRow(group,spec,withYear){
+ const row=create('div','rank-row'+(group.rank===1?' rank-first':''));
+ const place=create('span','rank-place',group.rank+'位');
+ const names=create('div','rank-names');
+ group.entries.forEach((entry,i)=>{
+  if(i)names.append('・');
+  names.append(playerLink(entry.player));
+  if(withYear&&entry.year)names.append(create('span','year',' ('+entry.year+'年)'));
+ });
+ row.append(place,names,create('span','rank-value',formatMetric(group.value,spec)));
+ return row;
+}
+function makeRankList(groups,spec,withYear){
+ const list=create('div','rank-list');
+ if(!groups.length){list.append(create('div','empty','該当者なし'));return list;}
+ groups.forEach(g=>list.append(rankRow(g,spec,withYear)));
+ return list;
+}
+function award(key,data){
+ const spec=statSpecs[key],rule=rules(data),groups=rankGroups(eligibleEntries(data,key),spec);
+ const card=create('article','award');
+ card.append(create('h3',null,spec.name),makeRankList(groups,spec,false));
+ const explanation=spec.ratio?(spec.kind==='pitch'?`規定投球回 ${Math.floor(rule.outs/3)}.${rule.outs%3} 以上`:`規定打席 ${rule.pa} 以上`):'同数・同率は同順位';
+ card.append(create('div','rank-note',explanation));
+ return card;
+}
+function renderRecord(key,periods){
+ const spec=statSpecs[key];
+ const entries=periods.flatMap(x=>eligibleEntries(x.data,key,x.year));
+ const groups=rankGroups(entries,spec);
+ if(!groups.length)return null;
+ const card=create('article','record');
+ card.append(create('div','name',spec.name),makeRankList(groups,spec,periods.some(p=>p.year!==null)));
+ return card;
+}
+function render(){
+ if(!career)return;
+ const year=$('year').value,isCareer=(year==='all'),record=isCareer?career:seasons.get(year);
+ $('app').hidden=false;
+ $('summary').replaceChildren();
+ const total=career.gameCount,pcount=career.players.length;
+ for(const text of [`通算 ${total}試合`,`選手 ${pcount}人`,`取得年度 ${seasons.size}/${career.years.length}件`])$('summary').append(create('div','pill',text));
+ $('yearTitle').textContent=isCareer?'通算タイトル（全年度・上位3位）':year+'年のタイトル（上位3位）';
+ for(const [id,keys] of [['yearBat',battingKeys],['yearPitch',pitchingKeys]]){
+  const root=$(id);root.replaceChildren();
+  if(!record){root.append(create('div','subtle','この年度のデータが未取得です。「データを再取得」を押してください。'));continue;}
+  keys.forEach(k=>root.append(award(k,record)));
+ }
+ $('careerHelp').textContent=`通算の対象は${career.gameCount}試合。上の集計期間を「通算」にすると同じ記録を大きなカードで見られます。率系の規定打席 ${rules(career).pa}、規定投球回 ${Math.floor(rules(career).outs/3)}.${rules(career).outs%3}。`;
+ for(const [id,items] of [['careerRecords',[{year:null,data:career}]],['seasonRecords',[...seasons].map(([y,data])=>({year:y,data}))]]){
+  const root=$(id);root.replaceChildren();
+  for(const k of [...battingKeys,...pitchingKeys]){
+    const el=renderRecord(k,items);
+    if(el)root.append(el);
+  }
+  if(!root.childElementCount)root.append(create('p','subtle','該当記録なし（規定数を満たす選手がいない可能性があります）。'));
+ }
+ let msg=`表示中：${isCareer?'通算（全年度）':year+'年'} / ${record?record.gameCount+'試合':'年度データ未取得'} / 通算${career.gameCount}試合`;
+ if(failedYears.length)msg+=` / 取得できなかった年度：${failedYears.join('、')}（単年度の歴代記録は不完全。通算は通算APIの集計を使用）`;
+ $('status').textContent=msg;$('status').className='status'+(failedYears.length?' error':'');
+}
+async function getStats(scope,value){
+ const url=new URL(STATS_API_URL);url.searchParams.set('scope',scope);if(value)url.searchParams.set('value',value);
+ const response=await fetch(url.toString(),{redirect:'follow'});
+ if(!response.ok)throw Error('API取得に失敗しました（HTTP '+response.status+'）');
+ const data=await response.json();if(!data||data.ok!==true||!Array.isArray(data.players)||!Number.isInteger(data.gameCount))throw Error(String(data?.error||'APIの返却内容が不正です'));
+ return data;
+}
+async function reload(){
+ const id=++token;$('reload').disabled=true;$('status').textContent='年度別データを取得しています……';$('status').className='status';
+ try{
+  const all=await getStats('all','');if(id!==token)return;
+  const years=Array.isArray(all.years)?all.years.filter(x=>/^\d{4}$/.test(String(x))):[];
+  const newSeasons=new Map(),failed=[];
+  for(let i=0;i<years.length;i+=3){
+   const batch=await Promise.allSettled(years.slice(i,i+3).map(y=>getStats('year',y)));
+   if(id!==token)return;
+   batch.forEach((x,j)=>{const y=years[i+j];if(x.status==='fulfilled')newSeasons.set(y,x.value);else failed.push(y);});
+  }
+  career=all;seasons=newSeasons;failedYears=failed;
+  const selected=$('year').value;
+  $('year').replaceChildren();
+  const allOption=create('option',null,'通算（全年度）');allOption.value='all';$('year').append(allOption);
+  years.forEach(y=>{const opt=create('option',null,y+'年');opt.value=y;$('year').append(opt);});
+  $('year').disabled=false;
+  $('year').value=selected==='all'||years.includes(selected)?selected:'all';
+  render();
+ }catch(err){console.error(err);$('status').textContent='成績を取得できませんでした：'+err.message;$('status').className='status error';if(!career)$('app').hidden=true;}
+ finally{if(id===token)$('reload').disabled=false;}
+}
+for(const key of ['year','paRule','ipRule'])$(key).addEventListener('change',render);
+$('reload').addEventListener('click',reload);
+reload();
+</script>
+</body></html>

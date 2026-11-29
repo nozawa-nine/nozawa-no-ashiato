@@ -36,13 +36,59 @@
 .diagnostic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .diagnostic-item{background:#f3f5f8;border-radius:8px;padding:10px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.83rem}
 .api-success{color:#176b3a;font-weight:700}.api-warning{color:#ae321e;font-weight:700}
+
+/* 印刷・PDF保存：画面表示は変更せず、A4横向き専用レイアウトだけを印刷する。 */
+.print-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 0;padding:16px 18px;background:#fff;border-radius:12px;box-shadow:0 2px 10px #0000000d}
+.print-button{appearance:none;border:0;border-radius:8px;background:#15523f;color:white;font:inherit;font-weight:700;padding:11px 20px;cursor:pointer}
+.print-button:hover:not(:disabled){background:#0c3c2e}
+.print-button:disabled{background:#a8b2ad;color:#fff;cursor:not-allowed}
+.print-hint{flex:1;min-width:220px;color:#5f666c;font-size:.82rem;line-height:1.6}
+#printSheet{display:none}
+@media print{
+ @page{size:A4 landscape;margin:9mm 10mm}
+ html,body{margin:0!important;padding:0!important;width:auto!important;min-width:0!important;background:#fff!important;color:#000!important}
+ body>header,body>main,body>footer{display:none!important}
+ #printSheet{display:block!important;font-family:"Noto Sans JP","Yu Gothic","Meiryo",sans-serif;font-size:9pt;color:#111}
+ #printSheet h1{margin:0;font-size:17pt;letter-spacing:.08em}
+ #printSheet h2{margin:0 0 3mm;font-size:11pt;border-left:2.5mm solid #555;padding-left:3mm}
+ #printSheet .print-meta{margin:3mm 0 4mm;color:#333;font-size:9pt;line-height:1.5}
+ #printSheet .print-summary{font-size:11pt;font-weight:bold;border:1px solid #bbb;background:#f6f6f6;padding:3mm 4mm;margin:4mm 0 5mm;text-align:center}
+ #printSheet .print-section{margin:4mm 0 5mm;break-inside:auto}
+ #printSheet .print-section-short{break-inside:avoid;page-break-inside:avoid}
+ #printSheet h2{break-after:avoid;page-break-after:avoid}
+ #printSheet .print-table{border-collapse:collapse!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-variant-numeric:tabular-nums;font-size:7.8pt}
+ #printSheet .print-table th,#printSheet .print-table td{border:0.35pt solid #777!important;padding:1.4mm .85mm!important;text-align:center!important;vertical-align:middle!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;min-width:0!important;max-width:none!important;width:auto!important;height:auto!important}
+ #printSheet .print-table thead th{background:#eee!important;color:#111!important;font-weight:bold}
+ #printSheet .print-table tbody tr{break-inside:avoid;page-break-inside:avoid}
+ #printSheet .print-table thead{display:table-header-group}
+ #printSheet .print-scorebook td.name{text-align:center!important;overflow-wrap:anywhere!important}
+ #printSheet .print-table .cell-events{display:block!important}
+ #printSheet .print-table .cell-event{display:block!important;white-space:normal!important;line-height:1.2}
+ #printSheet .print-table .team-total,#printSheet .print-table .total{background:#eee!important;font-weight:bold}
+ #printSheet .print-scorebook{font-size:7.3pt}
+ #printSheet .print-pitching{font-size:7pt}
+ #printSheet .print-notes{font-size:7.5pt;line-height:1.4;color:#333;margin:2mm 0 0}
+ #printSheet .print-notes p{margin:1.5mm 0}
+ #printSheet .print-notes ul{margin:1.5mm 0;padding-left:5mm}
+ #printSheet .print-notes li{margin:1mm 0}
+ #printSheet .print-paragraph{font-size:8.5pt;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+ #printSheet .print-muted{color:#555;font-size:8pt}
+ #printSheet .print-legend{margin:2mm 0;color:#666;font-size:7pt}
+ #printSheet .print-chunk{margin-bottom:4mm}
+ #printSheet .print-chunk-label{font-size:8pt;font-weight:700;margin:0 0 1.5mm;color:#444}
+ #printSheet .print-photo{max-width:135mm;max-height:85mm;object-fit:contain;display:block;margin:2mm 0}
+ #printSheet a{color:inherit!important;text-decoration:none!important}
+ #printSheet img{break-inside:avoid}
+}
 </style>
 </head>
 <body>
 <header><a href="index.html">← 試合一覧に戻る</a><h1>試合詳細</h1></header>
 <main><div id="content"><div class="loading">試合情報を読み込んでいます……</div></div></main>
 <footer>© 野澤ナイン</footer>
+<div id="printSheet" aria-hidden="true"></div>
 <script>
+const PRINT_STATE={game:null,scorebook:null};
 const API_URL='https://script.google.com/macros/s/AKfycbzq93sES0c32ta5NPsjpp67mS3e6P9Cstxj79VBWy2RjSKYt2rVwNWt8kX7vQF70McU/exec';
 const SCOREBOOK_API_URL='https://script.google.com/macros/s/AKfycbxMBKXfzrTkblVDx4r5_arAeChNOjVYPvp1orHideZYf7RKuFh3MZ8mG0wfOV1h3rDk/exec';
 const escapeHtml = value => {const el=document.createElement('div');el.textContent=String(value??'');return el.innerHTML;};
@@ -64,10 +110,12 @@ async function loadGame(){
   if(!game)throw new Error('試合が見つかりません');
   const {year,month,day}=displayDate(game.date),scoreFor=Number(game.scoreFor),scoreAgainst=Number(game.scoreAgainst);
   const resultClass=scoreFor>scoreAgainst?'win':scoreFor<scoreAgainst?'lose':'draw',resultText=scoreFor>scoreAgainst?'WIN':scoreFor<scoreAgainst?'LOSE':'DRAW';
+  PRINT_STATE.game=game;PRINT_STATE.scorebook=null;
   const video=safeUrl(game.youtube),photo=safeUrl(game.photo);
   content.innerHTML=`
    <div class="date">${year}年${month}月${day}日</div>
    <div class="result"><div class="teams"><div class="team">野澤ナイン</div><div class="score">${scoreFor}<span class="vs"> - </span>${scoreAgainst}</div><div class="team">${escapeHtml(game.opponent)}</div></div><div class="result-label ${resultClass}">${resultText}</div></div>
+   <div class="print-toolbar"><button id="printButton" type="button" class="print-button" onclick="printScorebook()" disabled>印刷・PDF保存</button><span class="print-hint">記録の読み込み後に利用できます。クリック後、印刷画面で「PDFに保存」を選ぶとPDFファイルになります。A4・横向き推奨。</span></div>
    <details class="section"><summary style="cursor:pointer;color:#666;font-size:.85rem">データ取得状況を確認</summary><div class="card" id="apiStatus"><p class="scorebook-status">確認中……</p></div></details>
    <section class="section"><h2 class="section-title">ラインスコア</h2><div class="card" id="lineScore"><p class="scorebook-status">読み込み中……</p></div></section>
    <section class="section"><h2 class="section-title">スコアブック</h2><div class="card" id="scorebook"><p class="scorebook-status">読み込み中……</p></div></section>
@@ -185,7 +233,7 @@ async function loadScorebook(gameId, opponentName){
   const positionChanges=Array.isArray(data.positionChanges)?data.positionChanges.slice().sort((a,b)=>Number(a.sequence)-Number(b.sequence)):[];
   const hasRunning=Array.isArray(data.baserunningRecords);
   const br=hasRunning?data.baserunningRecords:[];
-  if(starters.length===0&&pa.length===0){target.innerHTML='<p class="scorebook-status">スコアブックはまだ登録されていません。</p>';return;}
+  if(starters.length===0&&pa.length===0){target.innerHTML='<p class="scorebook-status">スコアブックはまだ登録されていません。</p>';markPrintReady(data);return;}
   const stealByPlayer=new Map();
   for(const r of br){if(String(r.result)==='盗塁成功'){
    const id=String(r.playerId||'');stealByPlayer.set(id,(stealByPlayer.get(id)||0)+1);
@@ -250,6 +298,7 @@ async function loadScorebook(gameId, opponentName){
   const unknown=pa.filter(p=>!Number.isInteger(Number(p.order))||Number(p.order)<1||Number(p.order)>9).length;
   const unassignedNote=unassignedSteals.length?`<p>※ 打順が特定できない選手の盗塁：${unassignedSteals.map(([id,n])=>escapeHtml(names.get(id)||id)+' '+n+'件').join('、')}。チーム計には含めています。</p>`:'';
   target.innerHTML=`<div class="scorebook-scroll"><table class="scorebook-table"><thead><tr><th>打順</th><th class="player-col">選手</th><th class="position-col">守備</th><th>打数</th><th>安打</th><th>打点</th><th>盗塁</th>${innings.map(n=>`<th>${n}回</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div><div class="scorebook-notes"><p>※ 守備欄の「投」は、記録システムの仕様上「投手」と表示している場合があります。実際の登板状況や守備位置とは異なる可能性があります。</p>${pa.length?'※ 同じイニングに複数打席がある場合は、同じ欄に順番に表示します。':'※ 打席記録は未登録です。'}${!hasRunning?'<p>※ 盗塁欄は公開APIが走塁記録に未対応のため「—」と表示しています。</p>':''}${unassignedNote}${subNotes?`<p>選手交代履歴</p><ul>${subNotes}</ul>`:''}${positionNotes?`<p>守備位置変更履歴</p><ul>${positionNotes}</ul>`:''}${unknown?`<p>打順が不明な打席記録：${unknown}件（チーム計に含まれません）</p>`:''}<p>チーム計の各イニングの得点は、手動指定した回はその得点を優先し、空欄の回は打席記録から集計しています。実際の得点イニングと異なる場合や、代走の得点が正しく帰属しない場合があります。「その他」の打席は成績集計から除外します。守備欄は先発・交代・守備位置変更の記録を順に表示します。交代・守備変更の正確な打席前後関係は推測していません。</p></div>`;
+  markPrintReady(data);
  }catch(error){console.error(error);const status=document.getElementById('apiStatus');if(status)status.innerHTML='<p class="api-warning">公開APIからデータを取得できませんでした：'+escapeHtml(error.message||error)+'</p>';target.innerHTML='<p class="scorebook-status">スコアブックを取得できませんでした。公開APIの設定を確認してください。</p>';const lineScore=document.getElementById('lineScore');if(lineScore)lineScore.innerHTML='<p class="scorebook-status">ラインスコアを取得できませんでした。</p>';const pitching=document.getElementById('pitching');if(pitching)pitching.innerHTML='<p class="scorebook-status">投手成績を取得できませんでした。</p>';}
 }
 
@@ -312,6 +361,105 @@ function renderPitching(data){
  const totalRow=`<tr class="team-total"><th scope="row">チーム計</th>${values(total).map(v=>`<td>${v}</td>`).join('')}</tr>`;
  const headers=['投手','投球数','打者','投球回','被安打','被本塁打','与四球','与死球','奪三振','暴投','ボーク','失点','自責点'];
  target.innerHTML=`<div class="pitching-scroll"><table class="pitching-table"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}${totalRow}</tbody></table></div>`;
+}
+
+
+/** 印刷用データは読み取り済みの表示内容から再構成する。本番APIへの書き込みなし。 */
+function markPrintReady(data){
+ PRINT_STATE.scorebook=data;
+ const button=document.getElementById('printButton');
+ if(button)button.disabled=false;
+}
+function printSection(root,title){
+ const section=document.createElement('section');section.className='print-section';
+ const heading=document.createElement('h2');heading.textContent=title;section.appendChild(heading);
+ root.appendChild(section);return section;
+}
+function printNote(container,sourceId,selector){
+ const source=document.getElementById(sourceId)?.querySelector(selector);
+ if(!source)return;
+ const copy=source.cloneNode(true);copy.classList.add('print-notes');
+ container.appendChild(copy);
+}
+/** セルのcolSpanを考慮して、表示対象列だけを抽出する。 */
+function printExtractColumns(table,indices,cls){
+ const wanted=new Set(indices),copy=document.createElement('table');copy.className='print-table '+(cls||'');
+ const appendRows=(sourceParent,kind)=>{
+  if(!sourceParent)return;
+  const targetParent=document.createElement(kind);copy.appendChild(targetParent);
+  for(const row of sourceParent.rows){
+   const tr=document.createElement('tr');let position=0;
+   for(const cell of row.cells){
+    const span=Math.max(1,cell.colSpan||1);
+    let kept=0;for(let i=position;i<position+span;i++)if(wanted.has(i))kept++;
+    if(kept){const clone=cell.cloneNode(true);clone.colSpan=kept;tr.appendChild(clone);}
+    position+=span;
+   }
+   targetParent.appendChild(tr);
+  }
+ };
+ appendRows(table.tHead,'thead');
+ for(const body of table.tBodies)appendRows(body,'tbody');
+ return copy;
+}
+function printTableInningBlocks(section,sourceId,kind,limit=7){
+ const source=document.getElementById(sourceId);
+ const table=source?.querySelector('table');
+ if(!table){
+  const note=document.createElement('p');note.className='print-muted';note.textContent=source?.textContent?.trim()||'記録なし';
+  section.appendChild(note);return;
+ }
+ const header=table.tHead?.rows?.[0];
+ if(!header){const copy=table.cloneNode(true);copy.className='print-table';section.appendChild(copy);return;}
+ const labels=[...header.cells].map(c=>c.textContent.trim());
+ const inningCols=labels.map((label,i)=>/^[0-9]{1,2}(?:回)?$/.test(label)?i:-1).filter(i=>i>=0);
+ const fixed=kind==='scorebook'?[0,1,2,3,4,5,6]:[0];
+ const trailer=kind==='scorebook'?[]:[labels.length-3,labels.length-2,labels.length-1];
+ if(!inningCols.length){
+  const copy=table.cloneNode(true);copy.className='print-table '+(kind==='scorebook'?'print-scorebook':'');
+  section.appendChild(copy);return;
+ }
+ for(let start=0;start<inningCols.length;start+=limit){
+  const current=inningCols.slice(start,start+limit);
+  const block=document.createElement('div');block.className='print-chunk';
+  if(inningCols.length>limit){
+   const label=document.createElement('div');label.className='print-chunk-label';
+   label.textContent=`${labels[current[0]]} ～ ${labels[current[current.length-1]]}`;
+   block.appendChild(label);
+  }
+  const columns=[...fixed,...current,...trailer];
+  block.appendChild(printExtractColumns(table,columns,kind==='scorebook'?'print-scorebook':'print-linescore'));
+  section.appendChild(block);
+ }
+}
+function makePrintSheet(){
+ const game=PRINT_STATE.game, data=PRINT_STATE.scorebook;
+ if(!game||!data)throw new Error('試合情報とスコアブックの読み込みが完了していません');
+ const root=document.getElementById('printSheet');root.replaceChildren();
+ const title=document.createElement('h1');title.textContent='野澤ナイン　試合記録';root.appendChild(title);
+ const d=displayDate(game.date);
+ const info=document.createElement('div');info.className='print-meta';
+ info.textContent=`試合ID：${game.id||'未登録'}　｜　${d.year}年${d.month}月${d.day}日　｜　対戦：${game.opponent||'未登録'}　｜　会場：${game.venue||'未登録'}`;
+ root.appendChild(info);
+ const summary=document.createElement('div');summary.className='print-summary';
+ const sf=Number(game.scoreFor),sa=Number(game.scoreAgainst);
+ summary.textContent=`野澤ナイン　${Number.isFinite(sf)?sf:'—'} － ${Number.isFinite(sa)?sa:'—'}　${game.opponent||'対戦相手'}`;
+ root.appendChild(summary);
+ let sec=printSection(root,'ラインスコア');printTableInningBlocks(sec,'lineScore','linescore',7);printNote(sec,'lineScore','.linescore-note');
+ sec=printSection(root,'スコアブック');printTableInningBlocks(sec,'scorebook','scorebook',7);printNote(sec,'scorebook','.scorebook-notes');
+ sec=printSection(root,'投手成績');sec.classList.add('print-section-short');
+ const pitching=document.querySelector('#pitching table');
+ if(pitching){const copy=pitching.cloneNode(true);copy.className='print-table print-pitching';sec.appendChild(copy)}
+ else{const p=document.createElement('p');p.className='print-muted';p.textContent=document.getElementById('pitching')?.textContent?.trim()||'登録なし';sec.appendChild(p);}
+ if(game.memo){sec=printSection(root,'試合メモ');const p=document.createElement('div');p.className='print-paragraph';p.textContent=String(game.memo);sec.appendChild(p);}
+ if(game.photo){const photo=safeUrl(game.photo);if(photo){sec=printSection(root,'試合写真');const img=document.createElement('img');img.className='print-photo';img.src=photo;img.alt='試合写真';sec.appendChild(img);}}
+ if(game.youtube){sec=printSection(root,'試合動画URL');const p=document.createElement('p');p.className='print-paragraph';p.textContent=safeUrl(game.youtube);sec.appendChild(p);}
+ const legend=document.createElement('div');legend.className='print-legend';legend.textContent='「野澤の足跡」公開データより出力。記録の確定状況と照合してください。';root.appendChild(legend);
+}
+function printScorebook(){
+ if(!PRINT_STATE.game||!PRINT_STATE.scorebook){alert('スコアブックを読み込み中です。');return;}
+ try{makePrintSheet();window.print();}
+ catch(err){console.error(err);alert('印刷用ページの作成に失敗しました：'+(err.message||err));}
 }
 
 loadGame();

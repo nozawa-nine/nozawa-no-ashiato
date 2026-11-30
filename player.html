@@ -7,11 +7,13 @@
 .api-info{font-size:12px;color:#666;margin-top:8px}
 #year[hidden],#yearLabel[hidden],[hidden]{display:none!important}
 </style></head><body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 <header><a href="stats.html">← 個人成績一覧に戻る</a><h1 id="playerTitle">選手別成績</h1></header>
 <main><section class="card"><h2>年度別・通算成績</h2><p class="muted" id="status">読み込み中……</p><p class="muted">年度は1月〜12月。得点※は打席記録上の暫定値。「その他」の打席は集計対象外です。年度の行は新しい順、最下段は通算です。</p></section>
 <section class="card"><h2>成績の推移</h2><p class="muted">この選手の試合別・期間累計の成績をグラフで確認できます。</p><a id="trendLink" href="trends.html">推移グラフを見る</a></section>
 <section class="card"><h2>打撃・走塁成績</h2><div class="scroll"><table id="bat"></table></div></section>
 <section class="card" id="pitchSection" hidden><h2>投手成績</h2><p class="muted">防御率は9回換算・7回換算を併記しています。</p><div class="scroll"><table id="pit"></table></div></section></main><footer>© 野澤ナイン</footer>
+<script src="static-data.js"></script>
 <script>
 
 const $ = id => document.getElementById(id);
@@ -24,7 +26,7 @@ async function request(scope, value) {
   const u = new URL(getStatsApi());
   u.searchParams.set('scope', scope);
   if (value) u.searchParams.set('value', value);
-  const response = await fetch(u, {redirect:'follow'});
+  const response = await staticFetch(u, {redirect:'follow'});
   if (!response.ok) throw Error('HTTP ' + response.status);
   const data = await response.json();
   if (!data || data.ok !== true || !Array.isArray(data.players))

@@ -10,9 +10,10 @@
 </style>
 </head>
 <body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 <header><a href="index.html">← 試合一覧に戻る</a><h1>対戦相手別の通算戦績</h1><p>対戦数・勝敗・得失点差と過去の試合をまとめて確認</p></header>
 <main>
-<div class="notice"><strong>読み取り専用</strong>　公開済みの試合情報APIを使用します。記録の保存・変更は一切行いません。対戦相手の表記が違う場合は別チームとして集計します。</div>
+<div class="notice"><strong>読み取り専用</strong>　公開済みの試合情報を使用します。記録の保存・変更は一切行いません。対戦相手の表記が違う場合は別チームとして集計します。</div>
 <h2 class="section-heading">表示条件</h2>
 <div class="card filters">
  <div><label for="search">対戦相手名</label><input id="search" type="search" placeholder="例：Redfingers、ホーミーズ" autocomplete="off"></div>
@@ -25,6 +26,7 @@
 <section id="opponents" aria-label="対戦相手別の成績"></section>
 <div class="footer">野澤ナイン｜野澤の足跡</div>
 </main>
+<script src="static-data.js"></script>
 <script>
 'use strict';
 // 現行の本番試合情報API。GETのみ使用し、書き込みは実施しない。
@@ -86,7 +88,7 @@ function render(){
 }
 async function load(){
   try{
-    const res=await fetch(API_URL,{method:'GET',cache:'no-store'});
+    const res=await staticFetch(API_URL,{method:'GET',cache:'no-store'});
     if(!res.ok)throw Error(`HTTP ${res.status}`);
     sourceGames=preparedGames(await res.json());
     for(const y of [...new Set(sourceGames.map(g=>g.day.slice(0,4)))].sort((a,b)=>b.localeCompare(a))){const option=document.createElement('option');option.value=y;option.textContent=y+'年';$('year').append(option);}

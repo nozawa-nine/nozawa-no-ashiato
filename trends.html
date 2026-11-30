@@ -9,9 +9,10 @@
 </style>
 </head>
 <body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 <header><nav><a href="index.html">← 試合一覧</a><a href="stats.html">個人成績一覧</a><a href="titles.html">年度タイトル</a></nav><h1>個人成績の推移</h1><p>試合ごとの記録と、期間内の累計成績をグラフで比較する</p></header>
 <main>
-<div class="notice"><strong>読み取り専用</strong>。公開APIから試合別成績を取得します。スプレッドシートへの変更はありません。「直近5試合」は<strong>チームの直近5試合</strong>で、選手本人の出場5試合とは異なります。</div>
+<div class="notice"><strong>読み取り専用</strong>。公開済みの試合別成績を使用します。スプレッドシートへの変更はありません。「直近5試合」は<strong>チームの直近5試合</strong>で、選手本人の出場5試合とは異なります。</div>
 <section class="card"><h2>表示条件</h2><div class="controls">
 <div class="wide"><label for="player">選手</label><select id="player" disabled><option>選手名簿を読み込み中…</option></select></div>
 <div><label for="period">対象期間</label><select id="period"><option value="last5">チーム直近5試合</option><option value="all">通算（全試合）</option></select></div>
@@ -22,6 +23,7 @@
 <section class="card"><h2>推移グラフ</h2><p class="status" role="status" id="status">試合一覧と選手名簿を読み込んでいます…</p><div id="result" hidden><div class="legend"><span class="big" id="headline">—</span><span class="pill" id="dataCount"></span></div><div class="chart-wrap" id="chart"></div><p class="small chart-note" id="description"></p></div></section>
 <section class="card" id="tableCard" hidden><h2>対象試合の記録</h2><div class="table-wrap"><table><thead><tr><th>日付</th><th>対戦相手</th><th>試合ID</th><th>記録値</th><th>打席</th><th>安打</th><th>盗塁</th><th>投球回</th></tr></thead><tbody id="dataRows"></tbody></table></div></section>
 </main><footer>© 野澤ナイン｜野澤の足跡</footer>
+<script src="static-data.js"></script>
 <script>
 'use strict';
 // 既存の公開API（GETのみ）。本番のデータベースへ書き込みません。
@@ -48,7 +50,7 @@ function metricValue(p,key){
 function textMetric(key,value,outs){if(value==null||!Number.isFinite(value))return '—';if(key==='IP'){const o=Math.round(outs||0);return Math.floor(o/3)+'.'+o%3;}return rateKeys.has(key)?value.toFixed(3):String(Math.round(value));}
 function jst(game){const d=new Date(game.date);if(!Number.isFinite(d.getTime()))throw Error('試合日を読み取れません：'+game.id);return fmtDate.format(d);}
 function dateKey(game){const d=jst(game).match(/(\d{4})\/(\d{2})\/(\d{2})/);return d?d[1]+d[2]+d[3]:jst(game);}
-async function getJson(url){const r=await fetch(url,{redirect:'follow'});if(!r.ok)throw Error('APIへの接続に失敗しました（HTTP '+r.status+'）');return r.json();}
+async function getJson(url){const r=await staticFetch(url,{redirect:'follow'});if(!r.ok)throw Error('APIへの接続に失敗しました（HTTP '+r.status+'）');return r.json();}
 function getGameStats(game){const id=String(game.id);if(!gameCache.has(id)){
  const url=new URL(STATS_URL);url.searchParams.set('scope','game');url.searchParams.set('value',id);
  const promise=getJson(url).then(data=>{if(!data||data.ok!==true||data.value!==id||!Array.isArray(data.players))throw Error(id+': '+(data?.error||'返却データが不正です'));return data;}).catch(e=>{gameCache.delete(id);throw e;});
@@ -70,7 +72,7 @@ async function loadBase(){try{
 function setError(err){$('status').className='status error';$('status').textContent='取得できませんでした：'+(err?.message||String(err));$('result').hidden=true;$('tableCard').hidden=true;}
 async function draw(){const run=++serial,selection=recordsForPeriod(),pid=$('player').value,key=$('metric').value,mode=$('mode').value;
  if(!selection.length){setError(new Error('対象試合がありません'));return;}
- $('go').disabled=true;$('result').hidden=true;$('tableCard').hidden=true;$('status').className='status';$('status').textContent=selection.length+'試合の記録を取得しています（初回は時間がかかる場合があります）…';
+ $('go').disabled=true;$('result').hidden=true;$('tableCard').hidden=true;$('status').className='status';$('status').textContent=selection.length+'試合の記録を取得しています（公開済みデータを使用）…';
  try{
   const snapshots=[];for(let i=0;i<selection.length;i+=3){const batch=await Promise.all(selection.slice(i,i+3).map(getGameStats));if(run!==serial)return;snapshots.push(...batch);$('status').textContent='読み込み中 '+snapshots.length+' / '+selection.length+'試合';}
   if(run!==serial)return;

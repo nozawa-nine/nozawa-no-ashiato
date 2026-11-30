@@ -30,12 +30,13 @@
 </style>
 </head>
 <body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 <header>
 <nav><a href="index.html">← 試合一覧</a><a href="stats.html">個人成績一覧</a><a href="opponents.html">対戦相手別戦績</a><a href="trends.html">個人成績の推移</a></nav>
 <h1>年度別・通算タイトル／歴代記録</h1><p>全年度の合算成績と、年度ごとの記録を切り替えて振り返る</p>
 </header>
 <main>
-<div class="notice"><strong>読み取り専用</strong>　既存の公開個人成績APIから集計します。記録データの保存・変更は行いません。タイトル・規定数はチーム内で検討するための暫定ルールであり、公式表彰を意味しません。</div>
+<div class="notice"><strong>読み取り専用</strong>　公開済みの個人成績から集計します。記録データの保存・変更は行いません。タイトル・規定数はチーム内で検討するための暫定ルールであり、公式表彰を意味しません。</div>
 <section class="card" aria-labelledby="settings-title">
 <h2 id="settings-title" class="group-label">表示条件</h2>
 <div class="controls">
@@ -65,6 +66,7 @@
 </section>
 </div>
 </main><footer>© 野澤ナイン｜野澤の足跡</footer>
+<script src="static-data.js"></script>
 <script>
 'use strict';
 // 現在の公開個人成績API。読み取り専用の GET のみを実行。
@@ -194,7 +196,7 @@ function render(){
 }
 async function getStats(scope,value){
  const url=new URL(STATS_API_URL);url.searchParams.set('scope',scope);if(value)url.searchParams.set('value',value);
- const response=await fetch(url.toString(),{redirect:'follow'});
+ const response=await staticFetch(url.toString(),{redirect:'follow'});
  if(!response.ok)throw Error('API取得に失敗しました（HTTP '+response.status+'）');
  const data=await response.json();if(!data||data.ok!==true||!Array.isArray(data.players)||!Number.isInteger(data.gameCount))throw Error(String(data?.error||'APIの返却内容が不正です'));
  return data;

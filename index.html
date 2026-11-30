@@ -307,6 +307,7 @@
 </head>
 
 <body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 
 <header>
 
@@ -349,6 +350,7 @@
   © 野澤ナイン
 </footer>
 
+<script src="static-data.js"></script>
 <script>
 
 const API_URL =
@@ -364,7 +366,7 @@ async function loadGames() {
   try {
 
     const response =
-      await fetch(API_URL);
+      await staticFetch(API_URL);
 
 
     if (!response.ok) {

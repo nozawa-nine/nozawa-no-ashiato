@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>野澤の足跡｜野澤ナイン</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Noto Sans JP",
+        "Yu Gothic",
+        sans-serif;
+
+      background: #f3f4f6;
+      color: #171717;
+    }
+
+    header {
+      background:
+        linear-gradient(
+          rgba(0, 0, 0, 0.72),
+          rgba(0, 0, 0, 0.72)
+        ),
+        linear-gradient(135deg, #1c1c1c, #333);
+
+      color: white;
+      padding: 70px 20px 65px;
+      text-align: center;
+    }
+
+    .header-inner {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .team-name {
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      color: #cfcfcf;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 9vw, 4.5rem);
+      letter-spacing: 0.12em;
+      font-weight: 800;
+    }
+
+    .header-description {
+      margin: 20px auto 0;
+      max-width: 550px;
+      line-height: 1.8;
+      color: #d7d7d7;
+      font-size: 0.9rem;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 45px 16px 80px;
+    }
+
+    .section {
+      margin-bottom: 55px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .section-heading::before {
+      content: "";
+      width: 5px;
+      height: 28px;
+      background: #222;
+      display: block;
+      border-radius: 3px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .season-title {
+      font-size: 1.6rem;
+      margin: 0 0 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      background: white;
+      border-radius: 12px;
+      padding: 18px 10px;
+      text-align: center;
+      box-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-label {
+      display: block;
+      color: #888;
+      font-size: 0.72rem;
+      margin-bottom: 7px;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .game {
+      background: white;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      padding: 20px;
+
+      box-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.05);
+
+      transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    .game:hover {
+      transform: translateY(-2px);
+
+      box-shadow:
+        0 5px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .game-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+
+      margin-bottom: 12px;
+    }
+
+    .date {
+      color: #777;
+      font-size: 0.82rem;
+    }
+
+    .result-badge {
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .result-win {
+      background: #e3f2e9;
+      color: #176b3a;
+    }
+
+    .result-lose {
+      background: #fbe5e3;
+      color: #b3261e;
+    }
+
+    .result-draw {
+      background: #eeeeee;
+      color: #666;
+    }
+
+    .match {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+
+      padding: 10px 0 18px;
+    }
+
+    .team {
+      flex: 1;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .score {
+      min-width: 100px;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .vs {
+      font-size: 0.7rem;
+      color: #aaa;
+      margin: 0 4px;
+    }
+
+    .video-button {
+      display: block;
+
+      padding: 12px 18px;
+
+      background: #222;
+      color: white;
+
+      text-align: center;
+      text-decoration: none;
+
+      border-radius: 7px;
+
+      font-size: 0.88rem;
+      font-weight: 600;
+
+      transition: opacity 0.15s ease;
+    }
+
+    .video-button:hover {
+      opacity: 0.8;
+    }
+
+    .test-banner { background: #eaf2ff; border: 1px solid #b9d1fa; color: #194370; padding: 14px 17px; line-height: 1.8; border-radius: 10px; margin: 0 0 28px; font-size: .87rem; }
+    .test-banner strong { display: block; margin-bottom: 3px; }
+    .test-links { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 23px; }
+    .test-links a { color: #194370; text-decoration: underline; font-weight: 600; font-size: .9rem; }
+    .test-game-id { font-size: .75rem; color: #56677d; margin-top: 5px; text-align: center; }
+    .loading {
+      text-align: center;
+      color: #777;
+      padding: 50px 20px;
+    }
+
+    .error {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      color: #b3261e;
+      line-height: 1.8;
+    }
+
+    footer {
+      border-top: 1px solid #ddd;
+      text-align: center;
+      padding: 30px 20px;
+      color: #999;
+      font-size: 0.75rem;
+    }
+
+    @media (max-width: 600px) {
+
+      header {
+        padding: 55px 18px 50px;
+      }
+
+      header h1 {
+        font-size: 2.7rem;
+      }
+
+      main {
+        padding-top: 35px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .match {
+        gap: 8px;
+      }
+
+      .team {
+        font-size: 0.9rem;
+      }
+
+      .score {
+        min-width: 75px;
+        font-size: 1.45rem;
+      }
+
+    }
+  </style>
+</head>
+
+<body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">静的配信テスト・公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
+
+<header>
+
+  <div class="header-inner">
+
+    <div class="team-name">
+      NOZAWA NINE
+    </div>
+
+    <h1>
+      野澤の足跡
+    </h1>
+
+    <p class="header-description">
+      野澤ナインの対戦記録<br>
+    </p>
+
+  </div>
+
+</header>
+
+<main>
+  <nav class="test-links" aria-label="サイト内ナビゲーション"><a href="stats.html">個人成績を見る</a><a href="opponents.html">対戦相手別戦績を見る</a><a href="titles.html">年度別タイトル・歴代記録を見る</a><a href="trends.html">個人成績の推移グラフを見る</a></nav>
+
+  <div class="section-heading">
+    <h2>試合記録</h2>
+  </div>
+
+  <div id="content">
+
+    <div class="loading">
+      試合記録を読み込んでいます……
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  © 野澤ナイン
+</footer>
+
+<script src="static-data.js"></script>
+<script>
+
+const API_URL =
+  "https://script.google.com/macros/s/AKfycbzq93sES0c32ta5NPsjpp67mS3e6P9Cstxj79VBWy2RjSKYt2rVwNWt8kX7vQF70McU/exec";
+
+
+async function loadGames() {
+
+  const content =
+    document.getElementById("content");
+
+
+  try {
+
+    const response =
+      await staticFetch(API_URL);
+
+
+    if (!response.ok) {
+
+      throw new Error(
+        "データ取得失敗"
+      );
+
+    }
+
+
+    const games =
+      await response.json();
+
+    if (!Array.isArray(games)) throw new Error('試合APIの応答が配列ではありません');
+    if (games.some(game => !/^G\d+$/.test(String(game.id || '')))) {
+      throw new Error('試合IDが未設定または不正な試合があります');
+    }
+
+    /* 日付順 */
+
+    games.sort((a, b) => {
+
+      return (
+        new Date(b.date) -
+        new Date(a.date)
+      );
+
+    });
+
+
+    /* 年度別 */
+
+    const seasons = {};
+
+
+    games.forEach(game => {
+
+      const date =
+        new Date(game.date);
+
+      const year =
+        date.getFullYear();
+
+
+      if (!seasons[year]) {
+
+        seasons[year] = [];
+
+      }
+
+
+      seasons[year].push(game);
+
+    });
+
+
+    content.innerHTML = "";
+
+
+    /* 年度 */
+
+    Object.keys(seasons)
+
+      .sort((a, b) => b - a)
+
+      .forEach(year => {
+
+
+        const seasonGames =
+          seasons[year];
+
+
+        /* 成績 */
+
+        let wins = 0;
+        let losses = 0;
+        let draws = 0;
+
+        let runsFor = 0;
+        let runsAgainst = 0;
+
+
+        seasonGames.forEach(game => {
+
+          const scoreFor =
+            Number(game.scoreFor);
+
+          const scoreAgainst =
+            Number(game.scoreAgainst);
+
+
+          runsFor += scoreFor;
+
+          runsAgainst += scoreAgainst;
+
+
+          if (
+            scoreFor >
+            scoreAgainst
+          ) {
+
+            wins++;
+
+          }
+
+          else if (
+            scoreFor <
+            scoreAgainst
+          ) {
+
+            losses++;
+
+          }
+
+          else {
+
+            draws++;
+
+          }
+
+        });
+
+
+        const gamesCount =
+          seasonGames.length;
+
+
+        const winRate =
+          gamesCount > 0
+
+            ? (
+                wins /
+                gamesCount *
+                100
+
+              ).toFixed(1)
+
+            : "0.0";
+
+
+        /* 平均得点・平均失点 */
+
+        const averageScoreFor =
+          gamesCount > 0
+
+            ? (
+                runsFor /
+                gamesCount
+
+              ).toFixed(1)
+
+            : "0.0";
+
+
+        const averageScoreAgainst =
+          gamesCount > 0
+
+            ? (
+                runsAgainst /
+                gamesCount
+
+              ).toFixed(1)
+
+            : "0.0";
+
+
+        /* 年度セクション */
+
+        const seasonElement =
+          document.createElement(
+            "section"
+          );
+
+
+        seasonElement.className =
+          "section";
+
+
+        seasonElement.innerHTML = `
+
+          <h3 class="season-title">
+            ${year}年
+          </h3>
+
+
+          <div class="stats">
+
+            <div class="stat">
+
+              <span class="stat-label">
+                試合
+              </span>
+
+              <span class="stat-value">
+                ${gamesCount}
+              </span>
+
+            </div>
+
+
+            <div class="stat">
+
+              <span class="stat-label">
+                勝敗
+              </span>
+
+              <span class="stat-value">
+                ${wins}勝 ${losses}敗 ${draws}分
+              </span>
+
+            </div>
+
+
+            <div class="stat">
+
+              <span class="stat-label">
+                勝率
+              </span>
+
+              <span class="stat-value">
+                ${winRate}%
+              </span>
+
+            </div>
+
+
+            <div class="stat">
+
+              <span class="stat-label">
+                平均得点
+              </span>
+
+              <span class="stat-value">
+                ${averageScoreFor}
+              </span>
+
+            </div>
+
+
+            <div class="stat">
+
+              <span class="stat-label">
+                平均失点
+              </span>
+
+              <span class="stat-value">
+                ${averageScoreAgainst}
+              </span>
+
+            </div>
+
+          </div>
+
+        `;
+
+
+        /* 試合 */
+
+        seasonGames.forEach(game => {
+
+
+          const date =
+            new Date(game.date);
+
+
+          const month =
+            date.getMonth() + 1;
+
+
+          const day =
+            date.getDate();
+
+
+          const scoreFor =
+            Number(game.scoreFor);
+
+
+          const scoreAgainst =
+            Number(game.scoreAgainst);
+
+
+          let resultClass =
+            "result-draw";
+
+
+          let resultText =
+            "DRAW";
+
+
+          if (
+            scoreFor >
+            scoreAgainst
+          ) {
+
+            resultClass =
+              "result-win";
+
+            resultText =
+              "WIN";
+
+          }
+
+
+          else if (
+            scoreFor <
+            scoreAgainst
+          ) {
+
+            resultClass =
+              "result-lose";
+
+            resultText =
+              "LOSE";
+
+          }
+
+
+          const gameElement =
+            document.createElement(
+              "div"
+            );
+
+
+          gameElement.className =
+            "game";
+
+
+          // 試合日・対戦相手では同日のダブルヘッダーを特定できないため、IDで指定
+          const gameId = String(game.id);
+          const detailUrl = `game.html?gameId=${encodeURIComponent(gameId)}`;
+
+
+          gameElement.innerHTML = `
+
+            <a
+              href="${detailUrl}"
+              style="
+                display:block;
+                color:inherit;
+                text-decoration:none;
+              "
+            >
+
+              <div class="game-top">
+
+                <div class="date">
+
+                  ${year}年
+                  ${month}月
+                  ${day}日
+
+                </div>
+
+
+                <div
+                  class="result-badge ${resultClass}"
+                >
+
+                  ${resultText}
+
+                </div>
+
+              </div>
+
+
+              <div class="match">
+
+                <div class="team">
+                  野澤ナイン
+                </div>
+
+
+                <div class="score">
+
+                  ${scoreFor}
+
+                  <span class="vs">
+                    -
+                  </span>
+
+                  ${scoreAgainst}
+
+                </div>
+
+
+                <div class="team">
+
+                  ${escapeHtml(
+                    game.opponent
+                  )}
+
+                </div>
+
+              </div>
+
+
+              <div
+                style="
+                  text-align:center;
+                  color:#777;
+                  font-size:0.8rem;
+                  margin-top:5px;
+                "
+              >
+
+                試合詳細を見る
+
+              </div>
+              <div class="test-game-id">試合ID：${escapeHtml(gameId)}</div>
+
+            </a>
+
+          `;
+
+
+          seasonElement.appendChild(
+            gameElement
+          );
+
+        });
+
+
+        content.appendChild(
+          seasonElement
+        );
+
+      });
+
+  }
+
+
+  catch (error) {
+
+    console.error(error);
+
+
+    content.innerHTML = `
+
+      <div class="error">
+
+        試合記録を読み込めませんでした。
+
+      </div>
+
+    `;
+
+  }
+
+}
+
+
+/* HTMLエスケープ */
+
+function escapeHtml(text) {
+
+  const div =
+    document.createElement("div");
+
+
+  div.textContent =
+    String(text ?? '');
+
+
+  return div.innerHTML;
+
+}
+
+
+/* 実行 */
+
+loadGames();
+
+</script>
+
+</body>
+</html>

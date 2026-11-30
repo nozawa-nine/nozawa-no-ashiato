@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>試合詳細｜野澤の足跡</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Yu Gothic",sans-serif;background:#f3f4f6;color:#171717}header{background:#111;color:white;padding:35px 20px;text-align:center}header a{color:#aaa;text-decoration:none;font-size:.85rem}header a:hover{color:white}header h1{margin:15px 0 0;font-size:1.7rem;letter-spacing:.08em}main{max-width:850px;margin:0 auto;padding:35px 16px 70px}.date{text-align:center;color:#777;font-size:.9rem;margin-bottom:15px}.result{background:white;border-radius:14px;padding:30px 20px;text-align:center;box-shadow:0 2px 10px #0000000d}.teams{display:flex;align-items:center;justify-content:center;gap:25px}.team{flex:1;font-size:1.1rem;font-weight:700}.score{font-size:2.5rem;font-weight:900;white-space:nowrap}.vs{color:#aaa;font-size:.8rem;margin:0 5px}.result-label{display:inline-block;margin-top:18px;padding:5px 12px;border-radius:5px;font-size:.75rem;font-weight:800}.win{background:#e3f2e9;color:#176b3a}.lose{background:#fbe5e3;color:#b3261e}.draw{background:#eee;color:#666}.section{margin-top:30px}.section-title{font-size:1.2rem;border-left:5px solid #222;padding-left:10px;margin-bottom:15px}.card{background:white;border-radius:14px;padding:20px;box-shadow:0 2px 10px #0000000d}.video-button{display:block;padding:13px 18px;background:#222;color:white;text-align:center;text-decoration:none;border-radius:7px;font-size:.9rem;font-weight:600}.memo{line-height:1.9;white-space:pre-wrap}.photo{width:100%;display:block;border-radius:10px}.photo-link{display:block}.info-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee}.info-row:last-child{border-bottom:none}.info-label{color:#777}.loading{text-align:center;color:#777;padding:50px 20px}.error{background:white;padding:25px;border-radius:12px;text-align:center;color:#b3261e}.back-button{display:block;margin-top:30px;text-align:center;color:#555;text-decoration:none;font-size:.9rem}footer{border-top:1px solid #ddd;text-align:center;padding:30px 20px;color:#999;font-size:.75rem}.scorebook-scroll{overflow-x:auto}.scorebook-table .hit-result{color:#d82020;font-weight:700}.scorebook-table .walk-result{color:#215ec1;font-weight:600}.scorebook-table .hit-direction{font-size:.76rem;margin-top:2px;color:#b21c1c}.scorebook-table .cell-event{line-height:1.4}.scorebook-table th,.scorebook-table td{border-color:#b9c5d0}.scorebook-table{border-collapse:collapse;min-width:650px;width:100%;font-size:.85rem}.scorebook-table th,.scorebook-table td{border:1px solid #e4e9e6;padding:10px 8px;text-align:center;vertical-align:top}.scorebook-table th{background:#eaf0ec;white-space:nowrap}.scorebook-table td.name{text-align:left;white-space:nowrap}.scorebook-table .cell-events{display:flex;flex-direction:column;gap:4px}.scorebook-table .cell-event{display:block;white-space:nowrap}.scorebook-table .sub-name{font-size:.78rem;color:#52635c;margin-top:3px}.scorebook-notes{font-size:.82rem;line-height:1.8;color:#555;margin-top:14px}.scorebook-notes ul{padding-left:1.4em;margin:6px 0}.scorebook-status{color:#666;font-size:.9rem;line-height:1.8}@media(max-width:600px){.teams{gap:8px}.team{font-size:.9rem}.score{font-size:2rem}.card{padding:15px}}
+.scorebook-table{min-width:980px;font-size:.78rem}.scorebook-table th,.scorebook-table td{padding:8px 5px;vertical-align:middle}.scorebook-table .stat-col{min-width:36px;font-variant-numeric:tabular-nums}.scorebook-table .player-col{min-width:105px}.scorebook-table .inning-col{min-width:68px}.scorebook-table .sub-row td,.scorebook-table .sub-row th{border-top:1px dashed #aebbc4}.scorebook-table .sub-row .name{padding-left:15px}.scorebook-table .team-total{background:#edf1f3;font-weight:700}.scorebook-table .cell-events{gap:3px}
+
+/* コンパクトなスコアブック列幅（現在の表示設定） */
+.scorebook-table{min-width:0;width:max-content}
+.scorebook-table th:nth-child(2),.scorebook-table td.name{width:60px;min-width:60px;max-width:60px;white-space:nowrap}
+.scorebook-table th:nth-child(n+8),.scorebook-table td:nth-child(n+8){width:44px;min-width:44px;max-width:44px;padding:8px 3px}
+/* 守備位置列 */
+.scorebook-table .position-col{min-width:38px;width:38px;white-space:nowrap}
+/* 投手成績 */
+.pitching-scroll{overflow-x:auto}
+.pitching-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.78rem;font-variant-numeric:tabular-nums}
+.pitching-table th,.pitching-table td{border:1px solid #dce3eb;padding:9px 8px;text-align:center;white-space:nowrap}
+.pitching-table thead th{background:#2d62a3;color:white;font-weight:700}
+.pitching-table td:first-child{text-align:left}
+.pitching-table .team-total{background:#edf1f3;font-weight:700}
+.linescore-scroll{overflow-x:auto}.linescore-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}.linescore-table th,.linescore-table td{border:1px solid #dce3eb;padding:10px 11px;text-align:center;white-space:nowrap}.linescore-table thead th{background:#2d62a3;color:#fff}.linescore-table tbody th{text-align:left;min-width:115px}.linescore-table .total{font-weight:800;background:#edf1f3}.linescore-note{font-size:.8rem;color:#555;line-height:1.7;margin-top:12px}
+/* パワプロ風：守備位置別の色分け */
+.scorebook-table td.position-col{font-weight:800;color:#1b2430}
+.scorebook-table td.position-pitcher{background:#f5a4a4;color:#781515}
+.scorebook-table td.position-catcher{background:#a9cef7;color:#143d78}
+.scorebook-table td.position-infield{background:#ffe49a;color:#634700}
+.scorebook-table td.position-outfield{background:#b9e8b7;color:#205b2b}
+
+/* 本番APIに混ぜない独立した検証用ページ */
+.preview-banner{background:#edf4ff;border:1px solid #c6d8fa;border-radius:12px;padding:15px 18px;margin:0 0 20px;color:#173b69;line-height:1.7}
+.preview-banner strong,.preview-banner span{display:block}.preview-banner span{font-size:.87rem}
+.preview-footer{font-size:.85rem;color:#555;line-height:1.8;margin-top:30px}
+.diagnostic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.diagnostic-item{background:#f3f5f8;border-radius:8px;padding:10px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.83rem}
+.api-success{color:#176b3a;font-weight:700}.api-warning{color:#ae321e;font-weight:700}
+
+/* 印刷・PDF保存：画面表示は変更せず、A4横向き専用レイアウトだけを印刷する。 */
+.print-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 0;padding:16px 18px;background:#fff;border-radius:12px;box-shadow:0 2px 10px #0000000d}
+.print-button{appearance:none;border:0;border-radius:8px;background:#15523f;color:white;font:inherit;font-weight:700;padding:11px 20px;cursor:pointer}
+.print-button:hover:not(:disabled){background:#0c3c2e}
+.print-button:disabled{background:#a8b2ad;color:#fff;cursor:not-allowed}
+.print-hint{flex:1;min-width:220px;color:#5f666c;font-size:.82rem;line-height:1.6}
+#printSheet{display:none}
+@media print{
+ @page{size:A4 landscape;margin:9mm 10mm}
+ html,body{margin:0!important;padding:0!important;width:auto!important;min-width:0!important;background:#fff!important;color:#000!important}
+ body>header,body>main,body>footer{display:none!important}
+ #printSheet{display:block!important;font-family:"Noto Sans JP","Yu Gothic","Meiryo",sans-serif;font-size:9pt;color:#111}
+ #printSheet h1{margin:0;font-size:17pt;letter-spacing:.08em}
+ #printSheet h2{margin:0 0 3mm;font-size:11pt;border-left:2.5mm solid #555;padding-left:3mm}
+ #printSheet .print-meta{margin:3mm 0 4mm;color:#333;font-size:9pt;line-height:1.5}
+ #printSheet .print-summary{font-size:11pt;font-weight:bold;border:1px solid #bbb;background:#f6f6f6;padding:3mm 4mm;margin:4mm 0 5mm;text-align:center}
+ #printSheet .print-section{margin:4mm 0 5mm;break-inside:auto}
+ #printSheet .print-section-short{break-inside:avoid;page-break-inside:avoid}
+ #printSheet h2{break-after:avoid;page-break-after:avoid}
+ #printSheet .print-table{border-collapse:collapse!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-variant-numeric:tabular-nums;font-size:7.8pt}
+ #printSheet .print-table th,#printSheet .print-table td{border:0.35pt solid #777!important;padding:1.4mm .85mm!important;text-align:center!important;vertical-align:middle!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;min-width:0!important;max-width:none!important;width:auto!important;height:auto!important}
+ #printSheet .print-table thead th{background:#eee!important;color:#111!important;font-weight:bold}
+ #printSheet .print-table tbody tr{break-inside:avoid;page-break-inside:avoid}
+ #printSheet .print-table thead{display:table-header-group}
+ #printSheet .print-scorebook td.name{text-align:center!important;overflow-wrap:anywhere!important}
+ #printSheet .print-table .cell-events{display:block!important}
+ #printSheet .print-table .cell-event{display:block!important;white-space:normal!important;line-height:1.2}
+ #printSheet .print-table .team-total,#printSheet .print-table .total{background:#eee!important;font-weight:bold}
+ #printSheet .print-scorebook{font-size:7.3pt}
+ #printSheet .print-pitching{font-size:7pt}
+ #printSheet .print-notes{font-size:7.5pt;line-height:1.4;color:#333;margin:2mm 0 0}
+ #printSheet .print-notes p{margin:1.5mm 0}
+ #printSheet .print-notes ul{margin:1.5mm 0;padding-left:5mm}
+ #printSheet .print-notes li{margin:1mm 0}
+ #printSheet .print-paragraph{font-size:8.5pt;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+ #printSheet .print-muted{color:#555;font-size:8pt}
+ #printSheet .print-legend{margin:2mm 0;color:#666;font-size:7pt}
+ #printSheet .print-chunk{margin-bottom:4mm}
+ #printSheet .print-chunk-label{font-size:8pt;font-weight:700;margin:0 0 1.5mm;color:#444}
+ #printSheet .print-photo{max-width:135mm;max-height:85mm;object-fit:contain;display:block;margin:2mm 0}
+ #printSheet a{color:inherit!important;text-decoration:none!important}
+ #printSheet img{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">静的配信テスト・公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
+<header><a href="index.html">← 試合一覧に戻る</a><h1>試合詳細</h1></header>
+<main><div id="content"><div class="loading">試合情報を読み込んでいます……</div></div></main>
+<footer>© 野澤ナイン</footer>
+<div id="printSheet" aria-hidden="true"></div>
+<script src="static-data.js"></script>
+<script>
+const PRINT_STATE={game:null,scorebook:null};
+const API_URL='https://script.google.com/macros/s/AKfycbzq93sES0c32ta5NPsjpp67mS3e6P9Cstxj79VBWy2RjSKYt2rVwNWt8kX7vQF70McU/exec';
+const SCOREBOOK_API_URL='https://script.google.com/macros/s/AKfycbxMBKXfzrTkblVDx4r5_arAeChNOjVYPvp1orHideZYf7RKuFh3MZ8mG0wfOV1h3rDk/exec';
+const escapeHtml = value => {const el=document.createElement('div');el.textContent=String(value??'');return el.innerHTML;};
+const safeUrl = value => {try {const u=new URL(String(value));return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}};
+const displayDate = raw => {const d=new Date(raw);if(Number.isNaN(d.getTime()))throw new Error('試合日が不正です');return {year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()};};
+const dateKey = raw => {const d=new Date(raw);return Number.isNaN(d.getTime())?'':d.toISOString().slice(0,10);};
+async function loadGame(){
+ const content=document.getElementById('content');
+ try{
+  const response=await staticFetch(API_URL);if(!response.ok)throw new Error('試合情報の取得失敗');
+  const games=await response.json();if(!Array.isArray(games))throw new Error('試合情報の形式が不正');
+  const params=new URLSearchParams(location.search),targetDate=params.get('date'),targetOpponent=params.get('opponent'),targetId=params.get('gameId')||params.get('id');
+  // 既存のブックマーク（日付+相手）にも対応するが、同日同相手は推測せずエラーにする。
+  const candidates=targetId
+    ? games.filter(g=>String(g.id||'')===targetId)
+    : games.filter(g=>dateKey(g.date)===targetDate&&g.opponent===targetOpponent);
+  if(candidates.length>1)throw new Error('同日・同対戦相手の試合が複数あります。試合IDを指定してください。');
+  const game=candidates[0];
+  if(!game)throw new Error('試合が見つかりません');
+  const {year,month,day}=displayDate(game.date),scoreFor=Number(game.scoreFor),scoreAgainst=Number(game.scoreAgainst);
+  const resultClass=scoreFor>scoreAgainst?'win':scoreFor<scoreAgainst?'lose':'draw',resultText=scoreFor>scoreAgainst?'WIN':scoreFor<scoreAgainst?'LOSE':'DRAW';
+  PRINT_STATE.game=game;PRINT_STATE.scorebook=null;
+  const video=safeUrl(game.youtube),photo=safeUrl(game.photo);
+  content.innerHTML=`
+   <div class="date">${year}年${month}月${day}日</div>
+   <div class="result"><div class="teams"><div class="team">野澤ナイン</div><div class="score">${scoreFor}<span class="vs"> - </span>${scoreAgainst}</div><div class="team">${escapeHtml(game.opponent)}</div></div><div class="result-label ${resultClass}">${resultText}</div></div>
+   <div class="print-toolbar"><button id="printButton" type="button" class="print-button" onclick="printScorebook()" disabled>印刷・PDF保存</button><span class="print-hint">記録の読み込み後に利用できます。クリック後、印刷画面で「PDFに保存」を選ぶとPDFファイルになります。A4・横向き推奨。</span></div>
+   <details class="section"><summary style="cursor:pointer;color:#666;font-size:.85rem">データ取得状況を確認</summary><div class="card" id="apiStatus"><p class="scorebook-status">確認中……</p></div></details>
+   <section class="section"><h2 class="section-title">ラインスコア</h2><div class="card" id="lineScore"><p class="scorebook-status">読み込み中……</p></div></section>
+   <section class="section"><h2 class="section-title">スコアブック</h2><div class="card" id="scorebook"><p class="scorebook-status">読み込み中……</p></div></section>
+   <section class="section"><h2 class="section-title">投手成績</h2><div class="card" id="pitching"><p class="scorebook-status">読み込み中……</p></div></section>
+   ${video?`<section class="section"><h2 class="section-title">試合動画</h2><div class="card"><a class="video-button" href="${escapeHtml(video)}" target="_blank" rel="noopener noreferrer">YouTubeで試合を見る</a></div></section>`:''}
+   ${game.memo?`<section class="section"><h2 class="section-title">試合メモ</h2><div class="card"><div class="memo">${escapeHtml(game.memo)}</div></div></section>`:''}
+   ${photo?`<section class="section"><h2 class="section-title">試合写真</h2><div class="card"><a class="photo-link" href="${escapeHtml(photo)}" target="_blank" rel="noopener noreferrer"><img class="photo" src="${escapeHtml(photo)}" alt="試合写真" loading="lazy"></a></div></section>`:''}
+   <section class="section"><h2 class="section-title">試合情報</h2><div class="card"><div class="info-row"><span class="info-label">試合日</span><span>${year}/${month}/${day}</span></div><div class="info-row"><span class="info-label">対戦相手</span><span>${escapeHtml(game.opponent)}</span></div><div class="info-row"><span class="info-label">試合会場</span><span>${escapeHtml(game.venue||'未登録')}</span></div><div class="info-row"><span class="info-label">得点</span><span>${scoreFor}</span></div><div class="info-row"><span class="info-label">失点</span><span>${scoreAgainst}</span></div></div></section>
+   <a class="back-button" href="index.html">← 試合一覧に戻る</a>`;
+  if(!/^G\d+$/.test(String(game.id||''))){document.getElementById('scorebook').innerHTML='<p class="scorebook-status">試合IDを取得できません。試合情報APIに id を追加するとスコアブックを表示できます。</p>';return;}
+  await loadScorebook(String(game.id),String(game.opponent||'対戦相手'));
+ }catch(error){console.error(error);content.innerHTML='<div class="error">試合情報を読み込めませんでした：'+escapeHtml(error.message||error)+'</div>';}
+}
+
+function showApiStatus(data){
+ const target=document.getElementById('apiStatus');
+ if(!target)return;
+ const features=[
+  ['先発',Array.isArray(data.starters),data.starters?.length],
+  ['打席記録',Array.isArray(data.plateAppearances),data.plateAppearances?.length],
+  ['選手交代履歴',Array.isArray(data.events),data.events?.length],
+  ['守備位置変更履歴',Array.isArray(data.positionChanges),data.positionChanges?.length],
+  ['走塁記録',Array.isArray(data.baserunningRecords),data.baserunningRecords?.length],
+  ['投手記録',Array.isArray(data.pitchingRecords),data.pitchingRecords?.length],
+  ['ラインスコア',Object.prototype.hasOwnProperty.call(data,'lineScore'),data.lineScore ? '登録あり' : '未登録'],
+  ['手動の回別得点',Array.isArray(data.lineScore?.ourRuns),Array.isArray(data.lineScore?.ourRuns) ? '取得可' : 'API未対応または未登録']
+ ];
+ target.innerHTML='<p class="api-success">接続成功：'+escapeHtml(data.gameId)+'</p><div class="diagnostic-grid">'+features.map(([name,available,count])=>'<div class="diagnostic-item"><span>'+escapeHtml(name)+'</span><strong class="'+(available?'':'api-warning')+'">'+(available?escapeHtml(count):'API未対応')+'</strong></div>').join('')+'</div><p class="scorebook-status">「API未対応」の表示は、HTMLの読み込み失敗とは異なります。取得対象のAPIコードを別途確認する必要があります。</p>';
+}
+// 打席結果の色分け。失策・野選・犠打などを安打と誤判定しない。
+function scorebookResultClass(result){
+ const value=String(result||'').replace(/\s/g,'');
+ if(/^(単打|一塁打|二塁打|三塁打|本塁打|ホームラン|安打|ヒット)$/.test(value))return 'hit-result';
+ if(/^(四球|死球|敬遠|申告敬遠)$/.test(value))return 'walk-result';
+ return '';
+}
+// 打球方向は管理画面の9種類のみを変換する。未登録は推測しない。
+function scorebookDirection(p){
+ const value=String(p.direction??'').trim();
+ return ['投','捕','一','二','三','遊','左','中','右'].includes(value)?value:'';
+}
+function scorebookLabel(result,direction){
+ if(!direction)return result;
+ const hitLabels={'単打':'安','一塁打':'安','二塁打':'二','三塁打':'三','本塁打':'本'};
+ if(Object.prototype.hasOwnProperty.call(hitLabels,result))return direction+hitLabels[result];
+ if(result==='ゴロ')return direction+'ゴロ';
+ if(result==='フライ')return direction+'飛';
+ if(result==='失策出塁')return direction+'失';
+ if(result==='野選')return direction+'野選';
+ if(result==='併殺打')return direction+'併';
+ if(result==='犠飛')return direction+'犠飛';
+ if(result==='犠打')return direction+'犠打';
+ return result;
+}
+function scorebookAppearance(p,showPlayer,names){
+ const result=String(p.result||'未入力').trim();
+ const klass=scorebookResultClass(result);
+ const direction=scorebookDirection(p);
+ const label=scorebookLabel(result,direction);
+ const playerName=names.get(String(p.playerId))||p.playerId;
+ const details=direction?`打球方向：${direction}／打席結果：${result}`:`打席結果：${result}`;
+ return `<span class="cell-event" title="${escapeHtml(playerName+'／'+details)}"><span class="${klass}">${escapeHtml(label)}</span>${showPlayer?` <small>${escapeHtml(playerName)}</small>`:''}</span>`;
+}
+// 個人成績ダッシュボード StatsAggregation.gs と同じ打数・安打判定。
+const SB_AB_RESULTS=new Set(['単打','二塁打','三塁打','本塁打','三振','ゴロ','フライ','失策出塁','野選','併殺打']);
+const SB_HIT_RESULTS=new Set(['単打','二塁打','三塁打','本塁打']);
+const SB_EXCLUDED_RESULTS=new Set(['四球','死球','犠打','犠飛']);
+function scorebookStats(items,steals){
+ const stats={ab:0,r:0,h:0,rbi:0,sb:steals};
+ items.forEach(p=>{
+  const result=String(p.result||'').trim();
+  if(!SB_AB_RESULTS.has(result)&&!SB_EXCLUDED_RESULTS.has(result))return;
+  if(SB_AB_RESULTS.has(result))stats.ab++;
+  if(SB_HIT_RESULTS.has(result))stats.h++;
+  const runs=Number(p.runs),rbi=Number(p.rbi);
+  if(Number.isSafeInteger(runs)&&runs>=0)stats.r+=runs;
+  if(Number.isSafeInteger(rbi)&&rbi>=0)stats.rbi+=rbi;
+ });
+ return stats;
+}
+// 各回の自チーム得点：手動指定がある回だけ自動集計より優先する。
+function effectiveInningRuns(data, innings){
+ const valid=new Set([...SB_AB_RESULTS,...SB_EXCLUDED_RESULTS]);
+ const runs=new Map(innings.map(n=>[n,0]));
+ for(const p of (data.plateAppearances||[])){
+  const n=Number(p.inning),r=Number(p.runs);
+  if(runs.has(n)&&valid.has(String(p.result||''))&&Number.isSafeInteger(r)&&r>=0){
+   runs.set(n,runs.get(n)+r);
+  }
+ }
+ const manual=data.lineScore?.ourRuns;
+ if(Array.isArray(manual))for(const n of innings){
+  const v=manual[n-1];
+  if(v!==null&&v!==undefined&&v!==''&&Number.isSafeInteger(Number(v))&&Number(v)>=0){
+   runs.set(n,Number(v));
+  }
+ }
+ return runs;
+}
+
+async function loadScorebook(gameId, opponentName){
+ const target=document.getElementById('scorebook');
+ try{
+  const res=await staticFetch(SCOREBOOK_API_URL+'?gameId='+encodeURIComponent(gameId));
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const data=await res.json();
+  if(data.ok!==true||String(data.gameId)!==gameId)throw new Error(data.error||'APIの応答が不正です');
+  showApiStatus(data);
+  const names=new Map((data.players||[]).map(p=>[String(p.id),String(p.name)]));
+  renderPitching(data);
+ renderLineScore(data, opponentName);
+  const starters=(data.starters||[]).slice().sort((a,b)=>Number(a.order)-Number(b.order));
+  const pa=(data.plateAppearances||[]).slice().sort((a,b)=>Number(a.inning)-Number(b.inning)||Number(a.sequence)-Number(b.sequence));
+  const events=(data.events||[]).slice().sort((a,b)=>Number(a.sequence)-Number(b.sequence));
+  const positionChanges=Array.isArray(data.positionChanges)?data.positionChanges.slice().sort((a,b)=>Number(a.sequence)-Number(b.sequence)):[];
+  const hasRunning=Array.isArray(data.baserunningRecords);
+  const br=hasRunning?data.baserunningRecords:[];
+  if(starters.length===0&&pa.length===0){target.innerHTML='<p class="scorebook-status">スコアブックはまだ登録されていません。</p>';markPrintReady(data);return;}
+  const stealByPlayer=new Map();
+  for(const r of br){if(String(r.result)==='盗塁成功'){
+   const id=String(r.playerId||'');stealByPlayer.set(id,(stealByPlayer.get(id)||0)+1);
+  }}
+  const maxInning=Math.max(7,...pa.map(p=>Number(p.inning)||0));
+  const innings=Array.from({length:Math.min(15,maxInning)},(_,i)=>i+1);
+  const rows=[];
+  const totals={ab:0,h:0,rbi:0,sb:0};
+  const inningRuns=effectiveInningRuns(data,innings);
+   // 先発・選手交代・守備位置変更の台帳にある位置の遷移を表示する。
+   // 同回の打席前後に厳密に割り付けるものではない。
+   const positionLabel=value=>{
+    const text=String(value??'').trim();
+    const aliases={'ピッチャー':'投','キャッチャー':'捕','ファースト':'一','セカンド':'二','サード':'三','ショート':'遊','レフト':'左','センター':'中','ライト':'右',
+     '投手':'投','捕手':'捕','一塁手':'一','二塁手':'二','三塁手':'三','遊撃手':'遊','左翼手':'左','中堅手':'中','右翼手':'右'};
+    return aliases[text]||text||'—';
+   };
+   const recordedPosition=(starter,subEvents,playerId)=>{
+    const history=[];
+    if(String(starter?.playerId??'')===playerId&&starter?.position)history.push(positionLabel(starter.position));
+    for(const e of subEvents){if(String(e.playerId??'')===playerId&&e.position)history.push(positionLabel(e.position));}
+    for(const e of positionChanges){
+      if(String(e.player1??'')===playerId&&e.after1)history.push(positionLabel(e.after1));
+      if(String(e.player2??'')===playerId&&e.after2)history.push(positionLabel(e.after2));
+    }
+    // 同じ位置の連続重複だけを除去する。元の位置へ戻る再変更は維持する。
+    return history.filter((x,i)=>i===0||x!==history[i-1]).join('→')||'—';
+   };
+  const displayedIds=new Set();
+  for(let order=1;order<=9;order++){
+   const starter=starters.find(s=>Number(s.order)===order);
+   const items=pa.filter(p=>Number(p.order)===order);
+   const subEvents=events.filter(e=>Number(e.order)===order);
+   // 先発→交代履歴→打席記録の順。交代履歴がなくても別選手を表示。
+   const members=[starter?.playerId,...subEvents.map(e=>e.playerId),...items.map(p=>p.playerId)].filter(Boolean).map(String);
+   const unique=[...new Set(members)];
+   if(!unique.length)unique.push('');
+   unique.forEach((playerId,index)=>{
+    const playerItems=items.filter(p=>String(p.playerId)===playerId);
+    const stats=scorebookStats(playerItems,hasRunning?(stealByPlayer.get(playerId)||0):null);
+    displayedIds.add(playerId);
+    for(const k of ['ab','h','rbi'])totals[k]+=stats[k];
+    const name=playerId?(names.get(playerId)||playerId):'—';
+    const cells=innings.map(inning=>{
+     const at=playerItems.filter(p=>Number(p.inning)===inning);
+     return `<td class="inning-col"><div class="cell-events">${at.map(p=>scorebookAppearance(p,false,names)).join('')}</div></td>`;
+    }).join('');
+    const numbers=[stats.ab,stats.h,stats.rbi,stats.sb].map(v=>`<td class="stat-col">${v===null?'—':v}</td>`).join('');
+    const pos=recordedPosition(starter,subEvents,playerId);
+     const firstPos=pos.split('→')[0].trim();
+     const posColor=firstPos==='投'?'position-pitcher':firstPos==='捕'?'position-catcher':['一','二','三','遊'].includes(firstPos)?'position-infield':['左','中','右'].includes(firstPos)?'position-outfield':'';
+     rows.push(`<tr class="${index?'sub-row':''}"><th scope="row">${index?'':order}</th><td class="name player-col">${escapeHtml(name)}</td><td class="position-col ${posColor}">${escapeHtml(pos)}</td>${numbers}${cells}</tr>`);
+   });
+  }
+  const unassignedSteals=[...stealByPlayer.entries()].filter(([id])=>!displayedIds.has(id));
+  if(hasRunning)totals.sb=[...stealByPlayer.values()].reduce((sum,n)=>sum+n,0);
+  const teamCells=[totals.ab,totals.h,totals.rbi,hasRunning?totals.sb:'—']
+   .map(v=>`<td class="stat-col">${v}</td>`).join('');
+  rows.push(`<tr class="team-total"><th colspan="3" scope="row">チーム計</th>${teamCells}${innings.map(n=>`<td class="inning-col">${inningRuns.get(n)}</td>`).join('')}</tr>`);
+  const subNotes=events.map(e=>`<li>${escapeHtml(e.inning||'?')}回・${escapeHtml(e.order||'?')}番：${escapeHtml(names.get(String(e.previousId))||e.previousId||'不明')} → ${escapeHtml(names.get(String(e.playerId))||e.playerId||'不明')}（${escapeHtml(e.type||'交代')}／${escapeHtml(e.timing||'時点不明')}）</li>`).join('');
+  const positionNotes=positionChanges.map(e=>`<li>${escapeHtml(e.inning||'?')}回（${escapeHtml(e.timing||'時点不明')}）：${escapeHtml(names.get(String(e.player1))||e.player1||'不明')} ${escapeHtml(positionLabel(e.before1))}→${escapeHtml(positionLabel(e.after1))} ／ ${escapeHtml(names.get(String(e.player2))||e.player2||'不明')} ${escapeHtml(positionLabel(e.before2))}→${escapeHtml(positionLabel(e.after2))}</li>`).join('');
+  const unknown=pa.filter(p=>!Number.isInteger(Number(p.order))||Number(p.order)<1||Number(p.order)>9).length;
+  const unassignedNote=unassignedSteals.length?`<p>※ 打順が特定できない選手の盗塁：${unassignedSteals.map(([id,n])=>escapeHtml(names.get(id)||id)+' '+n+'件').join('、')}。チーム計には含めています。</p>`:'';
+  target.innerHTML=`<div class="scorebook-scroll"><table class="scorebook-table"><thead><tr><th>打順</th><th class="player-col">選手</th><th class="position-col">守備</th><th>打数</th><th>安打</th><th>打点</th><th>盗塁</th>${innings.map(n=>`<th>${n}回</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div><div class="scorebook-notes"><p>※ 守備欄の「投」は、記録システムの仕様上「投手」と表示している場合があります。実際の登板状況や守備位置とは異なる可能性があります。</p>${pa.length?'※ 同じイニングに複数打席がある場合は、同じ欄に順番に表示します。':'※ 打席記録は未登録です。'}${!hasRunning?'<p>※ 盗塁欄は公開APIが走塁記録に未対応のため「—」と表示しています。</p>':''}${unassignedNote}${subNotes?`<p>選手交代履歴</p><ul>${subNotes}</ul>`:''}${positionNotes?`<p>守備位置変更履歴</p><ul>${positionNotes}</ul>`:''}${unknown?`<p>打順が不明な打席記録：${unknown}件（チーム計に含まれません）</p>`:''}<p>チーム計の各イニングの得点は、手動指定した回はその得点を優先し、空欄の回は打席記録から集計しています。実際の得点イニングと異なる場合や、代走の得点が正しく帰属しない場合があります。「その他」の打席は成績集計から除外します。守備欄は先発・交代・守備位置変更の記録を順に表示します。交代・守備変更の正確な打席前後関係は推測していません。</p></div>`;
+  markPrintReady(data);
+ }catch(error){console.error(error);const status=document.getElementById('apiStatus');if(status)status.innerHTML='<p class="api-warning">公開APIからデータを取得できませんでした：'+escapeHtml(error.message||error)+'</p>';target.innerHTML='<p class="scorebook-status">スコアブックを取得できませんでした。公開APIの設定を確認してください。</p>';const lineScore=document.getElementById('lineScore');if(lineScore)lineScore.innerHTML='<p class="scorebook-status">ラインスコアを取得できませんでした。</p>';const pitching=document.getElementById('pitching');if(pitching)pitching.innerHTML='<p class="scorebook-status">投手成績を取得できませんでした。</p>';}
+}
+
+
+function renderLineScore(data, opponentName){
+ const target=document.getElementById('lineScore');if(!target)return;
+ const ls=data.lineScore;
+ if(!ls){target.innerHTML='<p class="scorebook-status">ラインスコアは未登録です。</p>';return;}
+ const pa=Array.isArray(data.plateAppearances)?data.plateAppearances:[];
+ const pitchers=Array.isArray(data.pitchingRecords)?data.pitchingRecords:[];
+ const innings=Math.min(15,Math.max(1,Number(ls.finalInning)||7));
+ const effectiveRuns=effectiveInningRuns(data,Array.from({length:innings},(_,i)=>i+1));
+ const ownRuns=Array.from({length:innings},(_,i)=>effectiveRuns.get(i+1));
+ const oppRuns=Array.from({length:innings},(_,i)=>ls.opponentRuns?.[i]??null);
+ const ownIsTop=ls.homeAway!=='後攻';
+ const finalHalf=String(ls.finalHalf||'裏終了');
+ const endHalf=finalHalf.startsWith('表')?'表':'裏';
+ const ownHalf=ownIsTop?'表':'裏';const oppHalf=ownIsTop?'裏':'表';
+ const isPlayed=(n,half)=>n<innings||n===innings&&(half===endHalf||endHalf==='裏'&&half==='表');
+ const ownDisplay=ownRuns.map((r,i)=>isPlayed(i+1,ownHalf)?r:'—');
+ const oppDisplay=oppRuns.map((r,i)=>isPlayed(i+1,oppHalf)?(r===null?'未入力':r):'—');
+ const hits=pa.filter(p=>SB_HIT_RESULTS.has(String(p.result||''))).length;
+ const oppHits=pitchers.length?pitchers.reduce((s,p)=>s+(Number(p.hits)||0),0):'—';
+ const ownE=Number(ls.ourErrors)||0;
+ const opponentBase=pa.filter(p=>String(p.result)==='失策出塁').length;
+ const oppE=Math.max(0,opponentBase+(Number(ls.opponentAdjust)||0));
+ const ownTotal=ls.officialOur==null?ownRuns.reduce((a,b)=>a+b,0):ls.officialOur;
+ const oppTotal=ls.officialOpponent==null?oppRuns.reduce((a,b)=>a+(b??0),0):ls.officialOpponent;
+ const cols=Array.from({length:innings},(_,i)=>`<th>${i+1}</th>`).join('');
+ const row=(name,scores,total,h,e)=>`<tr><th scope="row">${escapeHtml(name)}</th>${scores.map(v=>`<td>${escapeHtml(v)}</td>`).join('')}<td class="total">${escapeHtml(total)}</td><td>${escapeHtml(h)}</td><td>${escapeHtml(e)}</td></tr>`;
+ const own=row('野澤ナイン',ownDisplay,ownTotal,hits,ownE),opp=row(opponentName || '対戦相手',oppDisplay,oppTotal,oppHits,oppE);
+ const note=[`${innings}回${finalHalf}・${ls.reason||'通常終了'}`,ls.note||''].filter(Boolean).map(escapeHtml).join('／');
+ const mismatch=ls.officialOur==null?'':`<p>※ 野澤ナインの公式得点は手動確定値です。</p>`;
+ target.innerHTML=`<div class="linescore-scroll"><table class="linescore-table"><thead><tr><th>チーム</th>${cols}<th>計</th><th>H</th><th>E</th></tr></thead><tbody>${ownIsTop?own+opp:opp+own}</tbody></table></div><div class="linescore-note">${note}${mismatch}<p>※ 野澤ナインの各回得点は、手動指定した回のみその得点を優先し、それ以外は打席記録から集計しています。代走などによる得点帰属のずれがある場合は、公式得点欄で合計を補正してください。相手の失策は「失策出塁」件数に補正値を加算しています。</p></div>`;
+}
+
+// 公開APIの投手記録を登板順で表示する。投球数は登録がある場合に表示する。
+function renderPitching(data){
+ const target=document.getElementById('pitching');
+ if(!target)return;
+ if(!Array.isArray(data.pitchingRecords)){
+  target.innerHTML='<p class="scorebook-status">公開APIが投手記録に未対応です。APIを更新してください。</p>';
+  return;
+ }
+ const records=data.pitchingRecords.slice().sort((a,b)=>Number(a.appearanceOrder)-Number(b.appearanceOrder));
+ if(!records.length){target.innerHTML='<p class="scorebook-status">投手成績はまだ登録されていません。</p>';return;}
+ const names=new Map((data.players||[]).map(p=>[String(p.id),String(p.name)]));
+ const keys=['battersFaced','outs','hits','homeRuns','walks','hitByPitch','strikeouts','wildPitches','balks','runs','earnedRuns'];
+ const total=Object.fromEntries(keys.map(k=>[k,0]));
+ const number=(v)=>{const n=Number(v);return Number.isSafeInteger(n)&&n>=0?n:0;};
+ const innings=(outs)=>Math.floor(outs/3)+'.'+(outs%3);
+ const values=(r)=>[r.pitchCount==null||r.pitchCount===''?'—':number(r.pitchCount),number(r.battersFaced),innings(number(r.outs)),number(r.hits),number(r.homeRuns),number(r.walks),number(r.hitByPitch),number(r.strikeouts),number(r.wildPitches),number(r.balks),number(r.runs),number(r.earnedRuns)];
+ const rows=records.map(r=>{
+  keys.forEach(k=>total[k]+=number(r[k]));
+  if(r.pitchCount!=null&&r.pitchCount!==''&&Number.isSafeInteger(Number(r.pitchCount))&&Number(r.pitchCount)>=0){total.pitchCount=(total.pitchCount||0)+Number(r.pitchCount);total.knownPitchCount=(total.knownPitchCount||0)+1;}
+  const name=names.get(String(r.playerId))||String(r.playerId||'不明');
+  return `<tr><td>${escapeHtml(name)}</td>${values(r).map(v=>`<td>${v}</td>`).join('')}</tr>`;
+ }).join('');
+ total.pitchCount=total.knownPitchCount===records.length?total.pitchCount:null;
+ const totalRow=`<tr class="team-total"><th scope="row">チーム計</th>${values(total).map(v=>`<td>${v}</td>`).join('')}</tr>`;
+ const headers=['投手','投球数','打者','投球回','被安打','被本塁打','与四球','与死球','奪三振','暴投','ボーク','失点','自責点'];
+ target.innerHTML=`<div class="pitching-scroll"><table class="pitching-table"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}${totalRow}</tbody></table></div>`;
+}
+
+
+/** 印刷用データは読み取り済みの表示内容から再構成する。本番APIへの書き込みなし。 */
+function markPrintReady(data){
+ PRINT_STATE.scorebook=data;
+ const button=document.getElementById('printButton');
+ if(button)button.disabled=false;
+}
+function printSection(root,title){
+ const section=document.createElement('section');section.className='print-section';
+ const heading=document.createElement('h2');heading.textContent=title;section.appendChild(heading);
+ root.appendChild(section);return section;
+}
+function printNote(container,sourceId,selector){
+ const source=document.getElementById(sourceId)?.querySelector(selector);
+ if(!source)return;
+ const copy=source.cloneNode(true);copy.classList.add('print-notes');
+ container.appendChild(copy);
+}
+/** セルのcolSpanを考慮して、表示対象列だけを抽出する。 */
+function printExtractColumns(table,indices,cls){
+ const wanted=new Set(indices),copy=document.createElement('table');copy.className='print-table '+(cls||'');
+ const appendRows=(sourceParent,kind)=>{
+  if(!sourceParent)return;
+  const targetParent=document.createElement(kind);copy.appendChild(targetParent);
+  for(const row of sourceParent.rows){
+   const tr=document.createElement('tr');let position=0;
+   for(const cell of row.cells){
+    const span=Math.max(1,cell.colSpan||1);
+    let kept=0;for(let i=position;i<position+span;i++)if(wanted.has(i))kept++;
+    if(kept){const clone=cell.cloneNode(true);clone.colSpan=kept;tr.appendChild(clone);}
+    position+=span;
+   }
+   targetParent.appendChild(tr);
+  }
+ };
+ appendRows(table.tHead,'thead');
+ for(const body of table.tBodies)appendRows(body,'tbody');
+ return copy;
+}
+function printTableInningBlocks(section,sourceId,kind,limit=7){
+ const source=document.getElementById(sourceId);
+ const table=source?.querySelector('table');
+ if(!table){
+  const note=document.createElement('p');note.className='print-muted';note.textContent=source?.textContent?.trim()||'記録なし';
+  section.appendChild(note);return;
+ }
+ const header=table.tHead?.rows?.[0];
+ if(!header){const copy=table.cloneNode(true);copy.className='print-table';section.appendChild(copy);return;}
+ const labels=[...header.cells].map(c=>c.textContent.trim());
+ const inningCols=labels.map((label,i)=>/^[0-9]{1,2}(?:回)?$/.test(label)?i:-1).filter(i=>i>=0);
+ const fixed=kind==='scorebook'?[0,1,2,3,4,5,6]:[0];
+ const trailer=kind==='scorebook'?[]:[labels.length-3,labels.length-2,labels.length-1];
+ if(!inningCols.length){
+  const copy=table.cloneNode(true);copy.className='print-table '+(kind==='scorebook'?'print-scorebook':'');
+  section.appendChild(copy);return;
+ }
+ for(let start=0;start<inningCols.length;start+=limit){
+  const current=inningCols.slice(start,start+limit);
+  const block=document.createElement('div');block.className='print-chunk';
+  if(inningCols.length>limit){
+   const label=document.createElement('div');label.className='print-chunk-label';
+   label.textContent=`${labels[current[0]]} ～ ${labels[current[current.length-1]]}`;
+   block.appendChild(label);
+  }
+  const columns=[...fixed,...current,...trailer];
+  block.appendChild(printExtractColumns(table,columns,kind==='scorebook'?'print-scorebook':'print-linescore'));
+  section.appendChild(block);
+ }
+}
+function makePrintSheet(){
+ const game=PRINT_STATE.game, data=PRINT_STATE.scorebook;
+ if(!game||!data)throw new Error('試合情報とスコアブックの読み込みが完了していません');
+ const root=document.getElementById('printSheet');root.replaceChildren();
+ const title=document.createElement('h1');title.textContent='野澤ナイン　試合記録';root.appendChild(title);
+ const d=displayDate(game.date);
+ const info=document.createElement('div');info.className='print-meta';
+ info.textContent=`試合ID：${game.id||'未登録'}　｜　${d.year}年${d.month}月${d.day}日　｜　対戦：${game.opponent||'未登録'}　｜　会場：${game.venue||'未登録'}`;
+ root.appendChild(info);
+ const summary=document.createElement('div');summary.className='print-summary';
+ const sf=Number(game.scoreFor),sa=Number(game.scoreAgainst);
+ summary.textContent=`野澤ナイン　${Number.isFinite(sf)?sf:'—'} － ${Number.isFinite(sa)?sa:'—'}　${game.opponent||'対戦相手'}`;
+ root.appendChild(summary);
+ let sec=printSection(root,'ラインスコア');printTableInningBlocks(sec,'lineScore','linescore',7);printNote(sec,'lineScore','.linescore-note');
+ sec=printSection(root,'スコアブック');printTableInningBlocks(sec,'scorebook','scorebook',7);printNote(sec,'scorebook','.scorebook-notes');
+ sec=printSection(root,'投手成績');sec.classList.add('print-section-short');
+ const pitching=document.querySelector('#pitching table');
+ if(pitching){const copy=pitching.cloneNode(true);copy.className='print-table print-pitching';sec.appendChild(copy)}
+ else{const p=document.createElement('p');p.className='print-muted';p.textContent=document.getElementById('pitching')?.textContent?.trim()||'登録なし';sec.appendChild(p);}
+ if(game.memo){sec=printSection(root,'試合メモ');const p=document.createElement('div');p.className='print-paragraph';p.textContent=String(game.memo);sec.appendChild(p);}
+ if(game.photo){const photo=safeUrl(game.photo);if(photo){sec=printSection(root,'試合写真');const img=document.createElement('img');img.className='print-photo';img.src=photo;img.alt='試合写真';sec.appendChild(img);}}
+ if(game.youtube){sec=printSection(root,'試合動画URL');const p=document.createElement('p');p.className='print-paragraph';p.textContent=safeUrl(game.youtube);sec.appendChild(p);}
+ const legend=document.createElement('div');legend.className='print-legend';legend.textContent='「野澤の足跡」公開データより出力。記録の確定状況と照合してください。';root.appendChild(legend);
+}
+function printScorebook(){
+ if(!PRINT_STATE.game||!PRINT_STATE.scorebook){alert('スコアブックを読み込み中です。');return;}
+ try{makePrintSheet();window.print();}
+ catch(err){console.error(err);alert('印刷用ページの作成に失敗しました：'+(err.message||err));}
+}
+
+loadGame();
+
+</script>
+</body>
+</html>

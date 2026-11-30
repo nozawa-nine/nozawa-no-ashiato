@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>個人成績の推移｜野澤の足跡</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#142131;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans JP','Yu Gothic',sans-serif}header{background:#111;color:white;text-align:center;padding:27px 16px}header a{color:#c9d4e0;font-size:13px;text-decoration:none;margin:0 10px}header h1{font-size:25px;margin:16px 0 7px}header p{color:#d0d0d0;font-size:13px}main{max-width:1060px;margin:0 auto;padding:26px 15px 68px}.notice{background:#eaf1ff;border:1px solid #c6d6fa;border-radius:12px;padding:13px 16px;line-height:1.7;font-size:13px;color:#193d72;margin-bottom:17px}.card{background:white;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 3px 12px #1725350a}h2{font-size:19px;border-left:5px solid #222;padding-left:11px;margin:0 0 16px}.controls{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr auto;gap:12px;align-items:end}label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}select,button{width:100%;padding:11px;border:1px solid #c8d1db;background:white;border-radius:8px;font:inherit;min-height:44px}button{background:#255e94;color:white;border:0;font-weight:700;cursor:pointer;padding:11px 15px}button:disabled{opacity:.55;cursor:not-allowed}.status{font-size:14px;color:#405269;line-height:1.75;margin:0 0 16px}.status.error{color:#a51e26}.small{color:#69798b;font-size:12px;line-height:1.85}.legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:18px;margin-bottom:16px}.big{font-size:29px;font-weight:800;font-variant-numeric:tabular-nums}.pill{font-size:12px;color:#52637c;background:#edf2f7;border-radius:6px;padding:6px 10px}.chart-wrap{overflow-x:auto;border:1px solid #e4eaf1;border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);padding:8px;min-height:300px}.graph{display:block;width:100%;min-width:650px;height:325px}.gridline{stroke:#e7edf2;stroke-width:1}.baseline{stroke:#b6c3d1;stroke-width:1.3}.graph-line{fill:none;stroke:#2669a0;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.graph-dot{fill:#2669a0;stroke:white;stroke-width:2}.graph-label{font-size:11px;fill:#52627a}.graph-axis{font-size:12px;fill:#52627a}.graph-missing{font-size:13px;fill:#657587}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{padding:11px 12px;border-bottom:1px solid #e2e7ee;text-align:right;font-variant-numeric:tabular-nums}th{background:#edf2f7;color:#435269}td:nth-child(1),th:nth-child(1),td:nth-child(2),th:nth-child(2){text-align:left}td a{color:#215b94;font-weight:650}.empty{padding:22px;text-align:center;color:#63748a}.chart-note{margin-top:12px}footer{text-align:center;color:#909ba7;font-size:12px;padding-bottom:28px}@media(max-width:860px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls .wide{grid-column:1/-1}.controls .go{grid-column:1/-1}}@media(max-width:490px){main{padding:17px 10px 55px}.card{padding:16px}.controls{grid-template-columns:1fr}.controls .wide,.controls .go{grid-column:auto}header a{display:inline-block;margin:5px 7px}}
+</style>
+</head>
+<body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">静的配信テスト・公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
+<header><nav><a href="index.html">← 試合一覧</a><a href="stats.html">個人成績一覧</a><a href="titles.html">年度タイトル</a></nav><h1>個人成績の推移</h1><p>試合ごとの記録と、期間内の累計成績をグラフで比較する</p></header>
+<main>
+<div class="notice"><strong>読み取り専用</strong>。公開APIから試合別成績を取得します。スプレッドシートへの変更はありません。「直近5試合」は<strong>チームの直近5試合</strong>で、選手本人の出場5試合とは異なります。</div>
+<section class="card"><h2>表示条件</h2><div class="controls">
+<div class="wide"><label for="player">選手</label><select id="player" disabled><option>選手名簿を読み込み中…</option></select></div>
+<div><label for="period">対象期間</label><select id="period"><option value="last5">チーム直近5試合</option><option value="all">通算（全試合）</option></select></div>
+<div><label for="metric">表示する記録</label><select id="metric"><option value="AVG">打率</option><option value="OPS">OPS</option><option value="OBP">出塁率</option><option value="H">安打</option><option value="SB">盗塁</option><option value="RBI">打点</option><option value="SO">奪三振</option><option value="ERA7">防御率（7回換算）</option><option value="ERA9">防御率（9回換算）</option><option value="IP">投球回</option></select></div>
+<div><label for="mode">集計方法</label><select id="mode"><option value="cumulative">期間内の累計</option><option value="pergame">試合ごと</option></select></div>
+<div class="go"><button id="go" type="button" disabled>グラフを表示</button></div>
+</div><p class="small">累計は選択期間の開始時点から集計します。打率・OPS・防御率は試合ごとの値を単純平均せず、打席／安打／自責点／投球アウト数を集計して再計算します。記録がない試合の率系は空欄とします。</p></section>
+<section class="card"><h2>推移グラフ</h2><p class="status" role="status" id="status">試合一覧と選手名簿を読み込んでいます…</p><div id="result" hidden><div class="legend"><span class="big" id="headline">—</span><span class="pill" id="dataCount"></span></div><div class="chart-wrap" id="chart"></div><p class="small chart-note" id="description"></p></div></section>
+<section class="card" id="tableCard" hidden><h2>対象試合の記録</h2><div class="table-wrap"><table><thead><tr><th>日付</th><th>対戦相手</th><th>試合ID</th><th>記録値</th><th>打席</th><th>安打</th><th>盗塁</th><th>投球回</th></tr></thead><tbody id="dataRows"></tbody></table></div></section>
+</main><footer>© 野澤ナイン｜野澤の足跡</footer>
+<script src="static-data.js"></script>
+<script>
+'use strict';
+// 既存の公開API（GETのみ）。本番のデータベースへ書き込みません。
+const GAMES_URL='https://script.google.com/macros/s/AKfycbzq93sES0c32ta5NPsjpp67mS3e6P9Cstxj79VBWy2RjSKYt2rVwNWt8kX7vQF70McU/exec';
+const STATS_URL='https://script.google.com/macros/s/AKfycbywwCt64Kf-1AsbwuSbkH0Ch04REDeoViQ4C7vWLHPQHQ60QM4L5_2387irVW_sOlLMMQ/exec';
+const $=id=>document.getElementById(id);
+const fmtDate=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});
+const gameCache=new Map();let games=[],players=[],serial=0;
+const metricNames={AVG:'打率',OPS:'OPS',OBP:'出塁率',H:'安打',SB:'盗塁',RBI:'打点',SO:'奪三振',ERA7:'防御率（7回換算）',ERA9:'防御率（9回換算）',IP:'投球回'};
+const rateKeys=new Set(['AVG','OBP','OPS','ERA7','ERA9']);
+const pitchKeys=new Set(['SO','ERA7','ERA9','IP']);
+function integer(value){const n=Number(value);return Number.isFinite(n)&&n>=0?n:0;}
+function zero(){return {PA:0,AB:0,H:0,BB:0,HBP:0,SF:0,TB:0,SB:0,RBI:0,pitching:{G:0,outs:0,SO:0,ER:0}};}
+function accumulate(target,source){for(const k of ['PA','AB','H','BB','HBP','SF','TB','SB','RBI'])target[k]+=integer(source?.[k]);for(const k of ['G','outs','SO','ER'])target.pitching[k]+=integer(source?.pitching?.[k]);return target;}
+function metricValue(p,key){
+ const q=p.pitching||{},n=k=>integer(p[k]),pn=k=>integer(q[k]);
+ if(key==='AVG')return n('AB')?n('H')/n('AB'):null;
+ if(key==='OBP')return n('AB')+n('BB')+n('HBP')+n('SF')?(n('H')+n('BB')+n('HBP'))/(n('AB')+n('BB')+n('HBP')+n('SF')):null;
+ if(key==='OPS'){const obp=metricValue(p,'OBP'),avgbase=n('AB')?n('TB')/n('AB'):null;return obp===null||avgbase===null?null:obp+avgbase;}
+ if(key==='ERA7'||key==='ERA9')return pn('outs')?pn('ER')*(key==='ERA7'?21:27)/pn('outs'):null;
+ if(key==='IP')return pn('outs')/3;
+ if(key==='SO')return pn('SO');return n(key);
+}
+function textMetric(key,value,outs){if(value==null||!Number.isFinite(value))return '—';if(key==='IP'){const o=Math.round(outs||0);return Math.floor(o/3)+'.'+o%3;}return rateKeys.has(key)?value.toFixed(3):String(Math.round(value));}
+function jst(game){const d=new Date(game.date);if(!Number.isFinite(d.getTime()))throw Error('試合日を読み取れません：'+game.id);return fmtDate.format(d);}
+function dateKey(game){const d=jst(game).match(/(\d{4})\/(\d{2})\/(\d{2})/);return d?d[1]+d[2]+d[3]:jst(game);}
+async function getJson(url){const r=await staticFetch(url,{redirect:'follow'});if(!r.ok)throw Error('APIへの接続に失敗しました（HTTP '+r.status+'）');return r.json();}
+function getGameStats(game){const id=String(game.id);if(!gameCache.has(id)){
+ const url=new URL(STATS_URL);url.searchParams.set('scope','game');url.searchParams.set('value',id);
+ const promise=getJson(url).then(data=>{if(!data||data.ok!==true||data.value!==id||!Array.isArray(data.players))throw Error(id+': '+(data?.error||'返却データが不正です'));return data;}).catch(e=>{gameCache.delete(id);throw e;});
+ gameCache.set(id,promise);
+}return gameCache.get(id);}
+function recordsForPeriod(){const val=$('period').value;let selected=games;if(val==='last5')selected=games.slice(-5);else if(val!=='all')selected=games.filter(g=>dateKey(g).startsWith(val));return selected;}
+async function loadBase(){try{
+ const [gameData,all]=await Promise.all([getJson(GAMES_URL),getJson(new URL(STATS_URL+'?scope=all'))]);
+ if(!Array.isArray(gameData)||!all||all.ok!==true||!Array.isArray(all.players))throw Error('試合・選手情報が取得できません');
+ games=gameData.filter(g=>/^G\d+$/.test(String(g.id||''))).sort((a,b)=>dateKey(a).localeCompare(dateKey(b))||Number(String(a.id).slice(1))-Number(String(b.id).slice(1)));
+ if(games.length!==gameData.length)throw Error('試合情報にIDがない行があります');
+ players=all.players.filter(p=>/^P\d+$/.test(String(p.id||''))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ja'));
+ const opt=$('player');opt.replaceChildren();players.forEach(p=>opt.add(new Option(p.name+' ('+p.id+')',p.id)));
+ const pId=new URLSearchParams(location.search).get('id');if(pId&&players.some(p=>p.id===pId))opt.value=pId;
+ const periods=$('period');[...new Set(games.map(g=>dateKey(g).slice(0,4)))].sort().reverse().forEach(y=>periods.add(new Option(y+'年',y)));
+ opt.disabled=false;$('go').disabled=false;$('status').textContent='準備完了：'+games.length+'試合。表示したい項目を選んでください。';
+ await draw();
+ }catch(e){setError(e);}}
+function setError(err){$('status').className='status error';$('status').textContent='取得できませんでした：'+(err?.message||String(err));$('result').hidden=true;$('tableCard').hidden=true;}
+async function draw(){const run=++serial,selection=recordsForPeriod(),pid=$('player').value,key=$('metric').value,mode=$('mode').value;
+ if(!selection.length){setError(new Error('対象試合がありません'));return;}
+ $('go').disabled=true;$('result').hidden=true;$('tableCard').hidden=true;$('status').className='status';$('status').textContent=selection.length+'試合の記録を取得しています（静的データを使用）…';
+ try{
+  const snapshots=[];for(let i=0;i<selection.length;i+=3){const batch=await Promise.all(selection.slice(i,i+3).map(getGameStats));if(run!==serial)return;snapshots.push(...batch);$('status').textContent='読み込み中 '+snapshots.length+' / '+selection.length+'試合';}
+  if(run!==serial)return;
+  let running=zero(),appearance=0;
+  const series=selection.map((g,i)=>{
+   const player=snapshots[i].players.find(p=>p.id===pid)||zero(),pa=integer(player.PA),ip=integer(player.pitching?.G),sb=integer(player.SB),runs=integer(player.RBI);
+   const present=pa>0||ip>0||sb>0||integer(player.CS)>0;
+   if(present)appearance++;
+   accumulate(running,player);
+   const source=mode==='pergame'?player:running;
+   const value=!present&&mode==='pergame'?null:metricValue(source,key);
+   return {g,player,value,outs:integer(source.pitching.outs),present,source};
+  });
+  $('headline').textContent=textMetric(key,series.at(-1).value,series.at(-1).outs);
+  $('dataCount').textContent=selection.length+'試合（記録あり '+appearance+'試合）';
+  $('description').textContent=metricNames[key]+' ／ '+(mode==='cumulative'?'選択期間内の累計':'試合別')+'。試合別モードでは、記録のない試合を「—」で表示します。投球回のグラフは1/3回を正確な数値で扱い、表は野球の表記（1.0、1.1、1.2）を使用します。';
+  renderGraph(series,key);renderTable(series,key);
+  $('result').hidden=false;$('tableCard').hidden=false;$('status').textContent=players.find(p=>p.id===pid)?.name+' ／ '+selection.length+'試合の表示が完了しました。';
+ }catch(err){if(run===serial)setError(err);}finally{if(run===serial)$('go').disabled=false;}
+}
+const SVG='http://www.w3.org/2000/svg';
+function el(tag,attrs={},content){const node=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(content!==undefined)node.textContent=content;return node;}
+function renderGraph(series,key){const root=$('chart');root.replaceChildren();const svg=el('svg',{viewBox:'0 0 900 325',class:'graph',role:'img','aria-label':metricNames[key]+'の推移グラフ'});root.append(svg);
+ const left=65,right=860,top=22,bottom=272,values=series.map(p=>p.value).filter(v=>v!==null&&Number.isFinite(v));
+ if(!values.length){svg.append(el('text',{x:450,y:160,'text-anchor':'middle',class:'graph-missing'},'この期間に表示できる成績がありません'));return;}
+ let lo=Math.min(...values),hi=Math.max(...values);if(lo===hi){if(lo===0)hi=1;else{lo=Math.max(0,lo*.85);hi=hi*1.15;}}else{const range=hi-lo;lo=Math.max(0,lo-range*.12);hi+=range*.12;}
+ const x=i=>series.length===1?(left+right)/2:left+(right-left)*i/(series.length-1),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+ for(let j=0;j<=4;j++){const val=lo+(hi-lo)*(4-j)/4,yy=top+j*(bottom-top)/4;svg.append(el('line',{x1:left,y1:yy,x2:right,y2:yy,class:'gridline'}));svg.append(el('text',{x:left-12,y:yy+4,'text-anchor':'end',class:'graph-axis'},rateKeys.has(key)?val.toFixed(2):val.toFixed(1)));}
+ svg.append(el('line',{x1:left,y1:bottom,x2:right,y2:bottom,class:'baseline'}));
+ let points=[];const flush=()=>{if(points.length>1)svg.append(el('polyline',{points:points.map(p=>p.join(',')).join(' '),class:'graph-line'}));points=[];};
+ series.forEach((s,i)=>{if(s.value==null){flush();return;}points.push([x(i),y(s.value)]);});flush();
+ const step=Math.max(1,Math.ceil(series.length/9));series.forEach((s,i)=>{if(s.value!==null){const c=el('circle',{cx:x(i),cy:y(s.value),r:4.8,class:'graph-dot'});c.append(el('title',{},s.g.id+' '+jst(s.g)+' '+metricNames[key]+' '+textMetric(key,s.value,s.outs)));svg.append(c);}
+ if(i%step===0||i===series.length-1){svg.append(el('text',{x:x(i),y:bottom+24,'text-anchor':'middle',class:'graph-label'},s.g.id));}
+ });
+}
+function renderTable(series,key){const body=$('dataRows');body.replaceChildren();for(const s of series){const tr=document.createElement('tr');function cell(value){const td=document.createElement('td');td.textContent=String(value);tr.append(td);return td;}
+ cell(jst(s.g));cell(s.g.opponent||'—');const td=document.createElement('td'),a=document.createElement('a');a.href='game.html?gameId='+encodeURIComponent(s.g.id);a.textContent=s.g.id;td.append(a);tr.append(td);
+ cell(textMetric(key,s.value,s.outs));cell(integer(s.player.PA));cell(integer(s.player.H));cell(integer(s.player.SB));const outs=integer(s.player.pitching?.outs);cell(outs?Math.floor(outs/3)+'.'+outs%3:'0.0');body.append(tr);
+ }}
+$('go').addEventListener('click',draw);
+for(const id of ['period','player','metric','mode'])$(id).addEventListener('change',()=>{if(!$('go').disabled)draw();});
+loadBase();
+</script>
+</body>
+</html>

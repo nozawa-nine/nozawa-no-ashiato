@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>野澤の足跡 静的データ生成テスト</title><style>body{font:16px system-ui;background:#f3f5f7;color:#203244;max-width:850px;margin:30px auto;padding:0 18px}section{background:white;padding:20px;border-radius:12px}button,a.download{display:inline-block;margin:8px 8px 8px 0;padding:12px;background:#244f80;color:white;border-radius:7px;border:none;text-decoration:none;font:inherit}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:8px 0}</style></head><body><h1>静的公開データ生成（テスト用）</h1><section><p>既存の公開APIから閲覧用データのみ取得します。スプレッドシートへの書き込み、認証情報の保存、GitHubへの自動アップロードは行いません。</p><p>成績の編集中は実行しないでください。全データ取得成功時だけ4ファイルを生成します。失敗時は公開中のファイルを置き換えないでください。</p><p>改修版 v2：APIごとの接続確認・120秒タイムアウト・再試行に対応。</p><button id="diagnose">API接続を確認する</button><button id="start">公開データを生成する</button><div id="status" role="status">未実行</div><pre id="log"></pre><div id="downloads"></div><a href="index.html">静的テストサイトへ</a>　<a href="../index.html">従来の公開サイトへ</a></section><script>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>野澤の足跡 静的データ生成テスト</title><style>body{font:16px system-ui;background:#f3f5f7;color:#203244;max-width:850px;margin:30px auto;padding:0 18px}section{background:white;padding:20px;border-radius:12px}button,a.download{display:inline-block;margin:8px 8px 8px 0;padding:12px;background:#244f80;color:white;border-radius:7px;border:none;text-decoration:none;font:inherit}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:8px 0}</style></head><body><h1>静的公開データ生成（テスト用）</h1><section><p>既存の公開APIから閲覧用データのみ取得します。スプレッドシートへの書き込み、認証情報の保存、GitHubへの自動アップロードは行いません。</p><p>成績の編集中は実行しないでください。全データ取得成功時だけ4ファイルを生成します。失敗時は公開中のファイルを置き換えないでください。</p><p>改修版 v3：取得済みデータの保持・失敗箇所からの再開・段階的な再試行に対応。<br>生成中や中断中はタブを閉じたり再読み込みしたりしないでください。成績の編集も行わないでください。</p><button id="diagnose">API接続を確認する</button><button id="start">公開データを生成する</button><button id="resume" disabled>中断箇所から再開</button><button id="reset" disabled>取得済みデータを破棄</button><p id="checkpoint">取得済みデータなし</p><div id="status" role="status">未実行</div><pre id="log"></pre><div id="downloads"></div><a href="index.html">静的テストサイトへ</a>　<a href="../index.html">従来の公開サイトへ</a></section><script>
 const PUBLIC_ENDPOINTS = Object.freeze({"stats": "https://script.google.com/macros/s/AKfycbywwCt64Kf-1AsbwuSbkH0Ch04REDeoViQ4C7vWLHPQHQ60QM4L5_2387irVW_sOlLMMQ/exec", "games": "https://script.google.com/macros/s/AKfycbzq93sES0c32ta5NPsjpp67mS3e6P9Cstxj79VBWy2RjSKYt2rVwNWt8kX7vQF70McU/exec", "scorebook": "https://script.google.com/macros/s/AKfycbxMBKXfzrTkblVDx4r5_arAeChNOjVYPvp1orHideZYf7RKuFh3MZ8mG0wfOV1h3rDk/exec"});
-const $=id=>document.getElementById(id);let objectUrls=[];
+const $=id=>document.getElementById(id);let objectUrls=[];let state=null,busy=false;
 const scalar=(x)=>x===null||['string','number','boolean'].includes(typeof x);
 const pick=(o,keys)=>{if(!o||typeof o!=='object'||Array.isArray(o))throw Error('レコード形式が不正');const r={};for(const k of keys.split(' ')){if(Object.hasOwn(o,k)){if(!scalar(o[k]))throw Error('項目形式が不正: '+k);r[k]=o[k];}}return r;};
 const list=(v,keys)=>{if(!Array.isArray(v))throw Error('一覧形式が不正');return v.map(x=>pick(x,keys));};
@@ -11,27 +11,63 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function get(kind,params={}){
  const u=new URL(PUBLIC_ENDPOINTS[kind]);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
  const label=kindLabels[kind]+(Object.keys(params).length?' ('+Object.values(params).join(' / ')+')':'');
- for(let attempt=1;attempt<=2;attempt++){
+ for(let attempt=1;attempt<=3;attempt++){
   const controller=new AbortController();const start=performance.now();const timer=setTimeout(()=>controller.abort(),120000);
   let retryable=true;
-  progress(label+'：通信開始 ('+attempt+'/2)');
+  progress(label+'：通信開始 ('+attempt+'/3)');
   try{
    const r=await fetch(u,{cache:'no-store',redirect:'follow',signal:controller.signal});
    if(!r.ok){retryable=[408,429,500,502,503,504].includes(r.status);throw Error('HTTP '+r.status);}
    let data;try{data=await r.json();}catch(e){retryable=controller.signal.aborted||e instanceof TypeError;throw e;}
    progress(label+'：取得成功 '+((performance.now()-start)/1000).toFixed(1)+'秒');return data;
-  }catch(e){const reason=controller.signal.aborted?'120秒でタイムアウト':e.message;progress(label+'：取得失敗（'+reason+'）');if(attempt===2||!retryable)throw Error(label+'：'+reason);}
+  }catch(e){const reason=controller.signal.aborted?'120秒でタイムアウト':e.message;progress(label+'：取得失敗（'+reason+'）');if(attempt===3||!retryable)throw Error(label+'：'+reason);}
   finally{clearTimeout(timer);}
-  progress(label+'：3秒後に再試行');await delay(3000);
+  const seconds=attempt===1?5:15;progress(label+'：'+seconds+'秒後に再試行');await delay(seconds*1000);
  }
 }
-function setBusy(b){$('start').disabled=b;$('diagnose').disabled=b;}
+function setBusy(b){busy=b;updateControls();}
+function updateControls(){
+ $('start').disabled=busy||state!==null;
+ $('diagnose').disabled=busy||state!==null;
+ $('resume').disabled=busy||!state||state.complete||state.invalid;
+ $('reset').disabled=busy||!state;
+ const total=state?.games?.length??'?';
+ $('checkpoint').textContent=state?'保持中：試合一覧 '+(state.games?'取得済み':'未取得')+' ／ 通算 '+(state.all?'取得済み':'未取得')+' ／ 年度別 '+Object.keys(state.years).length+' / '+(state.all?.years?.length??'?')+' ／ 試合別 '+Object.keys(state.gameStats).length+' / '+total+' ／ スコアブック '+Object.keys(state.books).length+' / '+total:'取得済みデータなし';
+}
+function clearDownloads(){for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];$('downloads').replaceChildren();}
+$('reset').onclick=()=>{if(busy||!state)return;if(!confirm('取得済みデータと生成結果を破棄しますか？'))return;state=null;clearDownloads();$('log').textContent='';progress('取得済みデータを破棄しました。');updateControls();};
 $('diagnose').onclick=async()=>{setBusy(true);$('log').textContent='';let failed=0;try{for(const [kind,params,clean] of [['games',{},cleanGames],['stats',{scope:'all'},raw=>cleanStats(raw,'all','')]]){try{const result=clean(await get(kind,params));progress(kindLabels[kind]+'：形式確認成功（'+(Array.isArray(result)?result.length:result.gameCount)+'試合）');}catch(e){failed++;progress(kindLabels[kind]+'：確認失敗 '+e.message);}}progress(failed?'接続確認終了：'+failed+'件失敗。生成前に原因を確認してください。':'接続確認成功：2種類のAPIを取得できました。公開データ生成に進めます。');}finally{setBusy(false);}};
 
 function cleanGames(raw){const g=list(raw,'id date opponent scoreFor scoreAgainst venue memo photo youtube');ids(g,'id',/^G\d+$/);for(const x of g){if(typeof x.date!=='string'||!Number.isFinite(new Date(x.date).getTime()))throw Error('日付不正: '+x.id);}return g;}
 function cleanStats(raw,scope,value){if(!raw||raw.ok!==true||!Number.isInteger(raw.gameCount)||raw.gameCount<0)throw Error('成績APIの応答が不正: '+scope+' '+value);if(scope==='game'&&String(raw.value)!==value)throw Error('試合別成績のID不一致: '+value);if(raw.scope!==undefined&&raw.scope!==scope)throw Error('集計範囲不一致');if(scope==='year'&&raw.value!==undefined&&String(raw.value)!==value)throw Error('年度不一致');if(!Array.isArray(raw.players))throw Error('選手一覧が不正');const players=raw.players.map(p=>{const r=pick(p,'id name number PA AB H singles doubles triples HR TB BB HBP SO SH SF GDP RBI R SB CS AVG OBP SLG OPS stealRate unresolved');if(!p.pitching)throw Error('投手成績がありません');r.pitching=pick(p.pitching,'G BF outs H HR BB HBP SO WP BK R ER ERA9 ERA7 IP');return r;});ids(players,'id',/^P\d+$/);const r={ok:true,scope,value,gameCount:raw.gameCount,players};if(Array.isArray(raw.years)){r.years=raw.years.map(String);if(r.years.some(y=>!/^\d{4}$/.test(y))||new Set(r.years).size!==r.years.length)throw Error('年度一覧が不正');}else if(scope==='all')throw Error('年度一覧がありません');return r;}
 function cleanBook(raw,id){if(!raw||raw.ok!==true||String(raw.gameId)!==id)throw Error('スコアブック応答が不正: '+id);const r={ok:true,gameId:id};const fields={players:'id name',starters:'order playerId position',plateAppearances:'inning sequence order playerId result direction runs rbi',events:'sequence inning timing type order previousId playerId position',positionChanges:'sequence inning timing player1 before1 after1 player2 before2 after2',baserunningRecords:'playerId result',pitchingRecords:'appearanceOrder playerId pitchCount battersFaced outs hits homeRuns walks hitByPitch strikeouts wildPitches balks runs earnedRuns'};for(const [k,v] of Object.entries(fields)){if(Object.hasOwn(raw,k))r[k]=list(raw[k],v);else if(['players','starters','plateAppearances'].includes(k))throw Error('スコアブック必須一覧なし: '+id+' '+k);}if(Object.hasOwn(raw,'lineScore')){if(raw.lineScore===null){r.lineScore=null;}else{r.lineScore=pick(raw.lineScore,'homeAway reason finalInning finalHalf ourErrors opponentAdjust officialOur officialOpponent note');for(const k of ['opponentRuns','ourRuns'])if(Object.hasOwn(raw.lineScore,k)){const a=raw.lineScore[k];if(!Array.isArray(a)||a.some(v=>!scalar(v)))throw Error('回別得点が不正: '+id);r.lineScore[k]=a;}}}return r;}
-async function batch(items,fn){const out={};for(let i=0;i<items.length;i++){out[items[i]]=await fn(items[i]);progress('取得済み '+(i+1)+' / '+items.length);}return out;}
+async function batch(items,out,fn){for(const item of items){if(Object.hasOwn(out,item))continue;out[item]=await fn(item);updateControls();progress('取得済み '+Object.keys(out).length+' / '+items.length);await delay(1000);}return out;}
 function download(file,payload,stamp){const json=JSON.stringify({schema:1,generatedAt:stamp,payload});const blob=new Blob([json],{type:'application/json'});const url=URL.createObjectURL(blob);objectUrls.push(url);const a=document.createElement('a');a.className='download';a.download=file;a.href=url;a.textContent=file+'（'+Math.ceil(blob.size/1024)+' KB）';$('downloads').append(a);}
-$('start').onclick=async()=>{for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];$('downloads').replaceChildren();$('log').textContent='';setBusy(true);try{progress('試合一覧・通算成績を取得');const rawGames=await get('games');const rawAll=await get('stats',{scope:'all'});const games=cleanGames(rawGames),all=cleanStats(rawAll,'all','');if(!games.length)throw Error('試合が0件です');if(all.gameCount!==games.length)throw Error('試合一覧と通算集計の試合数が異なります。確認が必要です');progress('年度別成績');const years=await batch(all.years,async y=>cleanStats(await get('stats',{scope:'year',value:y}),'year',y));const gameIds=games.map(g=>String(g.id));progress('試合別成績');const gameStats=await batch(gameIds,async id=>cleanStats(await get('stats',{scope:'game',value:id}),'game',id));progress('スコアブック');const books=await batch(gameIds,async id=>cleanBook(await get('scorebook',{gameId:id}),id));progress('試合一覧と通算成績の再照合');const checkGames=await get('games');const checkAll=await get('stats',{scope:'all'});if(JSON.stringify(cleanGames(checkGames))!==JSON.stringify(games)||JSON.stringify(cleanStats(checkAll,'all',''))!==JSON.stringify(all))throw Error('生成中にデータが変更された可能性があります。再実行してください。');const stamp=new Date().toISOString();download('games.json',games,stamp);download('stats.json',{all,years},stamp);download('game-stats.json',gameStats,stamp);download('scorebooks.json',books,stamp);progress('生成完了：4ファイルをダウンロードし、同じコミットで static-preview/ に配置してください。');}catch(e){for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];$('downloads').replaceChildren();progress('生成失敗：'+e.message+'。既存の公開データを変更しないでください。');}finally{setBusy(false);}};
+async function generate(){
+ if(busy||!state||state.complete||state.invalid)return;
+ clearDownloads();setBusy(true);
+ try{
+  progress('試合一覧・通算成績を取得（取得済みは再利用）');
+  if(!state.games){state.games=cleanGames(await get('games'));updateControls();await delay(1000);}
+  if(!state.all){state.all=cleanStats(await get('stats',{scope:'all'}),'all','');updateControls();await delay(1000);}
+  const {games,all,years,gameStats,books}=state;
+  if(!games.length||all.gameCount!==games.length){state.invalid=true;throw Error('試合一覧と通算集計の試合数が一致しないか、0件です。取得済みデータを破棄してください');}
+  progress('年度別成績');await batch(all.years,years,async y=>cleanStats(await get('stats',{scope:'year',value:y}),'year',y));
+  const gameIds=games.map(g=>String(g.id));
+  progress('試合別成績');await batch(gameIds,gameStats,async id=>cleanStats(await get('stats',{scope:'game',value:id}),'game',id));
+  progress('スコアブック');await batch(gameIds,books,async id=>cleanBook(await get('scorebook',{gameId:id}),id));
+  progress('試合一覧と通算成績の再照合');
+  const checkGames=cleanGames(await get('games'));await delay(1000);
+  const checkAll=cleanStats(await get('stats',{scope:'all'}),'all','');
+  if(JSON.stringify(checkGames)!==JSON.stringify(games)||JSON.stringify(checkAll)!==JSON.stringify(all)){state.invalid=true;throw Error('生成中にデータが変更された可能性があります。取得済みデータを破棄して再実行してください');}
+  const stamp=new Date().toISOString();
+  download('games.json',games,stamp);download('stats.json',{all,years},stamp);download('game-stats.json',gameStats,stamp);download('scorebooks.json',books,stamp);
+  state.complete=true;progress('生成完了：4ファイルをダウンロードし、内容を確認してから同じコミットで static-preview/ に配置してください。');
+ }catch(e){clearDownloads();progress('生成中断：'+e.message+'。'+(state.invalid?'取得済みデータを破棄してください。':'取得済みデータはこのタブ内に保持しています。中断箇所から再開できます。')+' 既存の公開データを変更しないでください。');}
+ finally{setBusy(false);}
+}
+$('start').onclick=()=>{if(busy||state)return;state={games:null,all:null,years:Object.create(null),gameStats:Object.create(null),books:Object.create(null),complete:false,invalid:false};$('log').textContent='';return generate();};
+$('resume').onclick=()=>{if(busy||!state||state.complete||state.invalid)return;progress('中断箇所から再開');return generate();};
+window.addEventListener('beforeunload',e=>{if(state&&!state.complete){e.preventDefault();e.returnValue='';}});
+updateControls();
 </script></body></html>

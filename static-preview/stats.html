@@ -21,9 +21,10 @@
 <div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">静的配信テスト・公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 <header><a href="index.html">← 野澤の足跡に戻る</a><h1>個人成績</h1><p><a href="titles.html" style="color:#dbeafe">年度別タイトル・歴代記録を見る</a>　／　<a href="trends.html" style="color:#dbeafe">個人成績の推移グラフを見る</a></p></header>
 <main><section class="card"><h2>集計範囲</h2><div class="controls"><label for="scope">期間</label><select id="scope"><option value="all">通算</option><option value="year">年度別</option></select><label for="year" id="yearLabel" hidden>年度</label><select id="year" hidden></select><button id="reload">集計する</button></div><p class="muted" id="status">読み込み中……</p><p class="muted">年度は1月〜12月。得点※は暫定値。「その他」の打席は集計対象外です。防御率は9回換算・7回換算を併記しています。</p></section>
-<section class="card"><h2>打撃・走塁成績</h2><p class="sort-hint">初期表示は背番号順。項目名をクリックすると並べ替えできます（降順 ⇄ 昇順）。選手名から年度別成績へ移動できます。</p><div class="scroll"><table id="bat"></table></div></section>
+<section class="card"><h2>打撃・走塁成績</h2><p class="sort-hint">初期表示は背番号順。項目名をクリックすると並べ替えできます（降順 ⇄ 昇順）。選手名から年度別成績へ移動できます。</p><p class="muted">出塁数＝安打＋四球＋死球＋失策出塁＋野選（本塁打含む）。得点率＝得点※÷出塁数。代走・振り逃げ等は現行記録では厳密に反映できません。※付きの得点率は参考値、—は算出不可です。</p><div class="scroll"><table id="bat"></table></div><div id="runRateRank" style="margin-top:16px"></div></section>
 <section class="card"><h2>投手成績</h2><p class="sort-hint">初期表示は背番号順。項目名をクリックすると並べ替えできます（降順 ⇄ 昇順）。</p><div class="scroll"><table id="pit"></table></div></section></main><footer>© 野澤ナイン</footer>
 <script src="static-data.js"></script>
+<script src="run-rate.js"></script>
 <script>
 
 const $ = id => document.getElementById(id);
@@ -44,7 +45,7 @@ async function request(scope, value) {
 
 const sortState = {bat:{key:null,dir:'desc'},pit:{key:null,dir:'desc'}};
 let latestPlayers = [], currentResult = null, loadSerial = 0;
-const battingCols=[['背番号','number'],['選手','name'],['打席','PA'],['打数','AB'],['安打','H'],['二塁打','doubles'],['三塁打','triples'],['本塁打','HR'],['打点','RBI'],['得点※','R'],['四球','BB'],['死球','HBP'],['三振','SO'],['犠打','SH'],['犠飛','SF'],['打率','AVG',true],['出塁率','OBP',true],['長打率','SLG',true],['OPS','OPS',true],['盗塁','SB'],['盗塁死','CS'],['盗塁成功率','stealRate',true]];
+const battingCols=[['背番号','number'],['選手','name'],['打席','PA'],['打数','AB'],['安打','H'],['二塁打','doubles'],['三塁打','triples'],['本塁打','HR'],['打点','RBI'],['得点※','R'],['出塁数','reachCount'],['得点率','runRate','percent'],['四球','BB'],['死球','HBP'],['三振','SO'],['犠打','SH'],['犠飛','SF'],['打率','AVG',true],['出塁率','OBP',true],['長打率','SLG',true],['OPS','OPS',true],['盗塁','SB'],['盗塁死','CS'],['盗塁成功率','stealRate',true]];
 const pitchingCols=[['背番号','number'],['選手','name'],['登板','G'],['投球回','outs','ip'],['対戦打者','BF'],['被安打','H'],['被本塁打','HR'],['与四球','BB'],['与死球','HBP'],['奪三振','SO'],['暴投','WP'],['ボーク','BK'],['失点','R'],['自責点','ER'],['防御率(9回)','ERA9',true],['防御率(7回)','ERA7',true]];
 function rawValue(p,col,isPitch) {
   if (col[1]==='name'||col[1]==='number') return p[col[1]];
@@ -52,6 +53,7 @@ function rawValue(p,col,isPitch) {
 }
 function formattedValue(p,col,isPitch) {
   const val=rawValue(p,col,isPitch);
+  if (col[2]==='percent') return NozawaRunRate.format(val)+(p.runRateIssue&&val!=null?'※':'');
   if (col[2]==='ip') return p.pitching?.IP ?? '---';
   if (col[1]==='number') return val ?? '---';
   return col[2]===true ? fmt(val) : val ?? '---';
@@ -105,7 +107,7 @@ function drawTable(id,cols) {
         const dest=new URL('player.html',location.href);
         dest.searchParams.set('id',p.id);
         a.href=dest.href;a.className='player-link';a.textContent=p.name;td.appendChild(a);
-      } else td.textContent=String(formattedValue(p,col,id==='pit'));
+      } else {td.textContent=String(formattedValue(p,col,id==='pit'));if(['reachCount','runRate'].includes(col[1])&&p.runRateIssue)td.title=p.runRateIssue;}
     });
   });
 }
@@ -129,10 +131,18 @@ function updateControls() {
     if(selected!==showing)$('status').textContent='表示中：'+showing+'（選択条件「'+selected+'」は未反映。集計するを押してください）';
   }
 }
+function drawRunRateRank(data){
+  const root=$('runRateRank');root.replaceChildren();
+  const heading=document.createElement('h3');heading.textContent='得点率ランキング TOP3';root.append(heading);
+  const note=document.createElement('p');note.className='muted';note.textContent=data.runRateUnavailable?'得点率データを取得できません。既存成績はそのまま表示しています。':'出塁10回以上・要確認の打席がある選手は対象外。同率は同順位。';root.append(note);
+  const groups=NozawaRunRate.rank(data.players);
+  if(!groups.length){const p=document.createElement('p');p.className='muted';p.textContent='該当者なし';root.append(p);return;}
+  for(const g of groups){const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:8px;align-items:center;padding:10px;border:1px solid #dce5df;border-radius:8px;margin:6px 0;background:'+(g.rank===1?'#fff7de':'#f7f9fb');const a=document.createElement('strong');a.textContent=g.rank+'位';const names=document.createElement('span');names.style.textAlign='center';g.players.forEach((p,i)=>{if(i)names.append('・');const link=document.createElement('a');link.href='player.html?id='+encodeURIComponent(p.id);link.className='player-link';link.textContent=p.name;names.append(link);});const val=document.createElement('strong');val.style.textAlign='right';val.textContent=NozawaRunRate.format(g.value);row.append(a,names,val);root.append(row);}
+}
 function render(data,scope,value) {
   latestPlayers=data.players;currentResult={scope,value};
   refreshYearOptions(data.years);
-  drawTable('bat',battingCols);drawTable('pit',pitchingCols);
+  drawTable('bat',battingCols);drawTable('pit',pitchingCols);drawRunRateRank(data);
   const unresolved=data.players.reduce((sum,p)=>sum+(Number(p.unresolved)||0),0);
   $('status').textContent='表示中：'+labelScope(scope,value)+' / 対象試合 '+data.gameCount+'件 / 選手 '+data.players.length+'人'+
     (unresolved>0?' / 未確定打席 '+unresolved+'件（集計除外）':'');
@@ -145,7 +155,7 @@ async function load() {
   }
   $('status').textContent='集計中……';$('status').className='muted';
   try {
-    const data=await request(scope,value);
+    const data=await NozawaRunRate.safe(await request(scope,value),scope,value);
     if(serial!==loadSerial)return;
     render(data,scope,value);
   } catch(err) {

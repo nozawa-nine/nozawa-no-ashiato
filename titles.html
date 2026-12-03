@@ -27,16 +27,18 @@
 .group-label{font-size:1rem;margin:15px 0 10px}.subtle{color:#667486;font-size:.8rem;line-height:1.8}.historical-section{margin-top:8px}.record-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.record{background:#f6f8fa;border:1px solid #e5e9ee;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between}.record .name{font-size:.84rem;font-weight:700;color:#4d596c}.record .leader{font-size:.82rem;line-height:1.65}.record .top{font-size:1.25rem;font-weight:800;text-align:right;white-space:nowrap}.record .year{font-size:.76rem;color:#687588;font-weight:600}.minor-link{color:#3a6598;font-weight:600}footer{text-align:center;font-size:.78rem;color:#89929e;padding:24px}.hidden{display:none!important}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls .button{width:100%}}
 @media(max-width:570px){.grid,.record-list,.controls{grid-template-columns:1fr}.award{min-height:100px}.card{padding:15px}.rank-row{grid-template-columns:64px minmax(0,1fr) 64px;gap:6px}.rank-first .rank-value{font-size:1.55rem}}
+/* 得点率の％表示に対応 */
+.run-rate-card .rank-first .rank-value{font-size:1.1rem}
 </style>
 </head>
 <body>
-<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">静的配信テスト・公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 <header>
 <nav><a href="index.html">← 試合一覧</a><a href="stats.html">個人成績一覧</a><a href="opponents.html">対戦相手別戦績</a><a href="trends.html">個人成績の推移</a></nav>
 <h1>年度別・通算タイトル／歴代記録</h1><p>全年度の合算成績と、年度ごとの記録を切り替えて振り返る</p>
 </header>
 <main>
-<div class="notice"><strong>読み取り専用</strong>　公開済みの個人成績から集計します。記録データの保存・変更は行いません。タイトル・規定数はチーム内で検討するための暫定ルールであり、公式表彰を意味しません。</div>
+<div class="notice"><strong>読み取り専用</strong>　既存の公開個人成績APIから集計します。記録データの保存・変更は行いません。タイトル・規定数はチーム内で検討するための暫定ルールであり、公式表彰を意味しません。</div>
 <section class="card" aria-labelledby="settings-title">
 <h2 id="settings-title" class="group-label">表示条件</h2>
 <div class="controls">
@@ -54,12 +56,12 @@
 <section class="card" aria-label="期間別タイトル">
 <h3 class="group-label">打撃・走塁タイトル</h3><div class="grid" id="yearBat"></div>
 <h3 class="group-label">投手タイトル</h3><div class="grid" id="yearPitch"></div>
-<p class="hint">「通算」を選ぶと全年度の記録を合算して上位3位を表示します。打率・出塁率・OPS・防御率は年度ごとの数値の平均ではなく、通算の打数・安打・投球アウト数などから再計算します。各部門の上位3位まで掲載します。同率・同数は同順位で全員表示し、次順位を繰り下げます（1位が2人なら次は3位）。0件の選手は最多記録の受賞者にしません。率系は規定数を満たす選手のみ対象です。表示は小数第3位まで、順位判定は丸め前の数値で行います。</p>
+<p class="hint">「通算」を選ぶと全年度の記録を合算して上位3位を表示します。打率・出塁率・OPS・防御率は年度ごとの数値の平均ではなく、通算の打数・安打・投球アウト数などから再計算します。各部門の上位3位まで掲載します。同率・同数は同順位で全員表示し、次順位を繰り下げます（1位が2人なら次は3位）。0件の選手は最多記録の受賞者にしません。率系は規定数を満たす選手のみ対象です。得点率のみ出塁10回以上、要確認の打席がある選手は除外します。得点率は小数第1位の％表示、その他の率は小数第3位まで。順位判定は丸め前の数値で行います。</p>
 </section>
 <h2 class="section-title">歴代記録（通算・上位3位／比較用）</h2>
 <section class="card historical-section"><p class="subtle" id="careerHelp"></p><div class="record-list" id="careerRecords"></div></section>
 <h2 class="section-title">歴代記録（単年度・上位3位）</h2>
-<section class="card historical-section"><p class="subtle">各選手の各年度成績から上位3位を選びます。同じ選手が複数年度で入賞する場合もあります。率系にはその年の規定数を適用します。</p><div class="record-list" id="seasonRecords"></div></section>
+<section class="card historical-section"><p class="subtle">各選手の各年度成績から上位3位を選びます。同じ選手が複数年度で入賞する場合もあります。率系にはその年の規定数を適用します（得点率は出塁10回以上）。</p><div class="record-list" id="seasonRecords"></div></section>
 <section class="card"><h2 class="group-label">記録の取り扱い</h2>
 <p class="subtle">得点・打点などは入力済みの打席記録に基づきます。打席結果が「その他」のものは集計対象外です。勝利投手、セーブ、失策数、出場試合数の打撃部門については現行の公開個人成績APIに値がないため集計しません。年度は暦年（1月〜12月）です。</p>
 <p class="subtle">防御率は<strong>7回換算</strong>を年度タイトルに採用しています。通算・単年度の歴代記録にも同じ換算を使います。最少防御率では自責点0・投球回0の投手を対象にせず、規定投球回を満たす必要があります。</p>
@@ -67,6 +69,7 @@
 </div>
 </main><footer>© 野澤ナイン｜野澤の足跡</footer>
 <script src="static-data.js"></script>
+<script src="run-rate.js"></script>
 <script>
 'use strict';
 // 現在の公開個人成績API。読み取り専用の GET のみを実行。
@@ -94,10 +97,11 @@ function ratio(p,key){
 }
 const statSpecs={
  H:{name:'最多安打',kind:'bat',field:'H'},HR:{name:'最多本塁打',kind:'bat',field:'HR'},RBI:{name:'最多打点',kind:'bat',field:'RBI'},SB:{name:'最多盗塁',kind:'bat',field:'SB'},R:{name:'最多得点（暫定）',kind:'bat',field:'R'},doubles:{name:'最多二塁打',kind:'bat',field:'doubles'},
+ runRate:{name:'最高得点率（参考）',kind:'bat',ratio:true},
  AVG:{name:'首位打者',kind:'bat',ratio:true},OBP:{name:'最高出塁率',kind:'bat',ratio:true},OPS:{name:'最高OPS',kind:'bat',ratio:true},
  SO:{name:'最多奪三振',kind:'pitch',field:'SO'},G:{name:'最多登板（記録件数）',kind:'pitch',field:'G'},ERA7:{name:'最優秀防御率（7回換算）',kind:'pitch',ratio:true,asc:true}
 };
-const battingKeys=['AVG','H','HR','RBI','SB','R','doubles','OBP','OPS'];
+const battingKeys=['AVG','H','HR','RBI','SB','R','doubles','OBP','OPS','runRate'];
 const pitchingKeys=['ERA7','SO','G'];
 function metric(p,spec,rule){
  if(spec.kind==='pitch'){
@@ -106,10 +110,11 @@ function metric(p,spec,rule){
    if(spec.ratio)return ratio(p,'ERA7');
    return integer(s[spec.field]);
  }
+ if(spec===statSpecs.runRate)return NozawaRunRate.eligible(p)?p.runRate:null;
  if(spec.ratio){if(integer(p.PA)<rule.pa)return null;return ratio(p,Object.keys(statSpecs).find(k=>statSpecs[k]===spec));}
  return integer(p[spec.field]);
 }
-function formatMetric(v,spec){if(v===null||v===undefined)return '—';return spec.ratio?Number(v).toFixed(3):Number(v).toLocaleString('ja-JP');}
+function formatMetric(v,spec){if(v===null||v===undefined)return '—';return spec===statSpecs.runRate?NozawaRunRate.format(v):spec.ratio?Number(v).toFixed(3):Number(v).toLocaleString('ja-JP');}
 /** 対象期間の全選手から、表彰条件を満たす成績を取得する。 */
 function eligibleEntries(data,key,year=null){
  const spec=statSpecs[key],rule=rules(data);
@@ -153,9 +158,9 @@ function makeRankList(groups,spec,withYear){
 }
 function award(key,data){
  const spec=statSpecs[key],rule=rules(data),groups=rankGroups(eligibleEntries(data,key),spec);
- const card=create('article','award');
+ const card=create('article','award'+(spec===statSpecs.runRate?' run-rate-card':''));
  card.append(create('h3',null,spec.name),makeRankList(groups,spec,false));
- const explanation=spec.ratio?(spec.kind==='pitch'?`規定投球回 ${Math.floor(rule.outs/3)}.${rule.outs%3} 以上`:`規定打席 ${rule.pa} 以上`):'同数・同率は同順位';
+ const explanation=spec===statSpecs.runRate?'出塁10回以上・要確認の打席がある選手は対象外':spec.ratio?(spec.kind==='pitch'?`規定投球回 ${Math.floor(rule.outs/3)}.${rule.outs%3} 以上`:`規定打席 ${rule.pa} 以上`):'同数・同率は同順位';
  card.append(create('div','rank-note',explanation));
  return card;
 }
@@ -164,7 +169,7 @@ function renderRecord(key,periods){
  const entries=periods.flatMap(x=>eligibleEntries(x.data,key,x.year));
  const groups=rankGroups(entries,spec);
  if(!groups.length)return null;
- const card=create('article','record');
+ const card=create('article','record'+(spec===statSpecs.runRate?' run-rate-card':''));
  card.append(create('div','name',spec.name),makeRankList(groups,spec,periods.some(p=>p.year!==null)));
  return card;
 }
@@ -191,6 +196,7 @@ function render(){
   if(!root.childElementCount)root.append(create('p','subtle','該当記録なし（規定数を満たす選手がいない可能性があります）。'));
  }
  let msg=`表示中：${isCareer?'通算（全年度）':year+'年'} / ${record?record.gameCount+'試合':'年度データ未取得'} / 通算${career.gameCount}試合`;
+ if(career.runRateUnavailable||[...seasons.values()].some(s=>s.runRateUnavailable))msg+=' / 得点率の一部を取得できません（既存成績は表示）';
  if(failedYears.length)msg+=` / 取得できなかった年度：${failedYears.join('、')}（単年度の歴代記録は不完全。通算は通算APIの集計を使用）`;
  $('status').textContent=msg;$('status').className='status'+(failedYears.length?' error':'');
 }
@@ -199,7 +205,7 @@ async function getStats(scope,value){
  const response=await staticFetch(url.toString(),{redirect:'follow'});
  if(!response.ok)throw Error('API取得に失敗しました（HTTP '+response.status+'）');
  const data=await response.json();if(!data||data.ok!==true||!Array.isArray(data.players)||!Number.isInteger(data.gameCount))throw Error(String(data?.error||'APIの返却内容が不正です'));
- return data;
+ return NozawaRunRate.safe(data,scope,value);
 }
 async function reload(){
  const id=++token;$('reload').disabled=true;$('status').textContent='年度別データを取得しています……';$('status').className='status';

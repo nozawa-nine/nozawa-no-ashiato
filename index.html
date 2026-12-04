@@ -248,7 +248,7 @@
     .test-banner strong { display: block; margin-bottom: 3px; }
     .test-links { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 23px; }
     .test-links a { color: #194370; text-decoration: underline; font-weight: 600; font-size: .9rem; }
-    .test-game-id { font-size: .75rem; color: #56677d; margin-top: 5px; text-align: center; }
+
     .loading {
       text-align: center;
       color: #777;
@@ -303,11 +303,37 @@
       }
 
     }
+
+    /* 試合詳細・試合動画への独立した導線 */
+    .game-main-link { display:block; color:inherit; text-decoration:none; }
+    .game-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:stretch; padding-top:12px; border-top:1px solid #eceef0; }
+    .game-detail-link, .game-video-link, .game-video-none { min-width:0; display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #dce0e4; border-radius:9px; padding:9px; font-size:.86rem; line-height:1.4; font-weight:650; text-decoration:none; }
+    .game-detail-link { background:#f7f8fa; color:#333; flex-direction:column; gap:3px; text-align:center; }
+
+    .game-video-link { color:#222; background:#fff; }
+    .game-video-link:hover, .game-detail-link:hover { background:#eef0f3; border-color:#a3aab2; }
+    .game-video-link:focus-visible, .game-detail-link:focus-visible, .game-main-link:focus-visible { outline:3px solid #2766af; outline-offset:3px; }
+    .game-video-none { background:#f5f6f7; color:#707780; font-weight:500; }
+    .game-video-thumb { position:relative; flex:0 0 112px; width:112px; aspect-ratio:16/9; overflow:hidden; border-radius:5px; display:grid; place-items:center; background:#25282c; color:#fff; }
+    .game-video-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .game-video-play { position:relative; z-index:1; width:30px; height:22px; border-radius:5px; background:#c62828; display:grid; place-items:center; color:#fff; font-size:12px; line-height:1; }
+    .game-video-label { min-width:0; text-align:center; overflow-wrap:anywhere; }
+    .game-video-label small { display:block; font-size:.7rem; font-weight:400; color:#646b73; margin-top:3px; }
+    @media(max-width:600px) {
+      .game-actions { gap:8px; }
+      .game-detail-link, .game-video-link, .game-video-none { padding:8px 6px; font-size:.8rem; }
+      .game-video-link { gap:6px; }
+      .game-video-thumb { flex-basis:72px; width:72px; }
+    }
+    @media(max-width:420px) {
+      .game-video-link { flex-direction:column; }
+      .game-video-thumb { flex:none; width:min(100%,112px); }
+    }
   </style>
 </head>
 
 <body>
-<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">静的配信テスト・公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 
 <header>
 
@@ -702,14 +728,7 @@ async function loadGames() {
 
           gameElement.innerHTML = `
 
-            <a
-              href="${detailUrl}"
-              style="
-                display:block;
-                color:inherit;
-                text-decoration:none;
-              "
-            >
+            <a href="${detailUrl}" class="game-main-link">
 
               <div class="game-top">
 
@@ -764,24 +783,18 @@ async function loadGames() {
               </div>
 
 
-              <div
-                style="
-                  text-align:center;
-                  color:#777;
-                  font-size:0.8rem;
-                  margin-top:5px;
-                "
-              >
-
+            </a>
+            <div class="game-actions">
+              <a class="game-detail-link" href="${detailUrl}">
                 試合詳細を見る
 
-              </div>
-              <div class="test-game-id">試合ID：${escapeHtml(gameId)}</div>
-
-            </a>
+              </a>
+            </div>
 
           `;
 
+
+          appendGameVideo(gameElement.querySelector(".game-actions"), game);
 
           seasonElement.appendChild(
             gameElement
@@ -835,6 +848,58 @@ function escapeHtml(text) {
 
 }
 
+
+/* YouTubeの動画IDのみを受け付け、外部URLの直接挿入を避ける。 */
+function gameVideoId(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  try {
+    const u = new URL(value.trim());
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return null;
+    const host = u.hostname.toLowerCase();
+    const parts = u.pathname.split('/').filter(Boolean);
+    let id = null;
+    if (host === 'youtu.be' && parts.length === 1) id = parts[0];
+    else if (['youtube.com','www.youtube.com','m.youtube.com'].includes(host)) {
+      if (u.pathname === '/watch') id = u.searchParams.get('v');
+      else if (parts.length === 2 && ['shorts','live','embed'].includes(parts[0])) id = parts[1];
+    }
+    return typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch (_) { return null; }
+}
+
+function appendGameVideo(root, game) {
+  const id = gameVideoId(game.youtube);
+  if (!id) {
+    const none = document.createElement('div');
+    none.className = 'game-video-none';
+    none.textContent = '動画なし';
+    root.append(none);
+    return;
+  }
+  const link = document.createElement('a');
+  link.className = 'game-video-link';
+  link.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', String(game.opponent ?? '') + '戦の試合動画を見る（YouTube・新しいタブ）');
+  const thumb = document.createElement('span');
+  thumb.className = 'game-video-thumb';
+  thumb.setAttribute('aria-hidden','true');
+  const img = document.createElement('img');
+  img.alt = '';
+  img.width = 320; img.height = 180;
+  img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => img.remove(), {once:true});
+  img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+  const play = document.createElement('span');
+  play.className = 'game-video-play'; play.textContent = '▶';
+  thumb.append(img, play);
+  const label = document.createElement('span');
+  label.className = 'game-video-label';
+  label.textContent = '試合動画を見る';
+  const sub = document.createElement('small'); sub.textContent = 'YouTube';
+  label.append(sub); link.append(thumb,label); root.append(link);
+}
 
 /* 実行 */
 

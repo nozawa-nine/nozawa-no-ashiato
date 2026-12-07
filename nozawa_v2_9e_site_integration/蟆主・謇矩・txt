@@ -1,0 +1,48 @@
+野澤の足跡 Ver.2.9e　公開サイト統合・第1段階
+
+【重要】本番ルート、static-preview、GAS、スプレッドシート、GitHub Actionsを変更しない。
+このZIPの v2-integration フォルダだけをGitHubのリポジトリ直下に追加する。
+既に同名フォルダがある場合は先にバックアップする。records/manifest.json を既存の公開記録に上書きしない。
+
+導入先（既存リポジトリ直下）:
+v2-integration/index.html
+v2-integration/stats.html
+v2-integration/game.html
+v2-integration/merge.js
+v2-integration/site-data.js
+v2-integration/records/manifest.json
+v2-integration/records/README.txt
+
+アクセス先:
+https://nozawa-nine.github.io/nozawa-no-ashiato/v2-integration/index.html
+初回は manifest.json が空なので、現行 static-preview の4種類の静的JSONから旧記録のみ表示する。
+通常の本番サイトからV2統合テスト版へのリンクは追加しない。
+ただしGitHub Pagesは公開されるため、URLが知られていなくても非公開ではない。
+
+【V2試合の追加・差し替え】
+1. 実際の公開対象試合をVer.2.7以降の管理画面で記録し、終了・DB保存する。
+2. Ver.2.9d の PublicExport.gs で public-Gxxx.json を出力する。
+   自チームは実選手IDを使用し、確定スコア、日付、対戦相手、版番号を確認する。
+   G998/G999などのテスト試合は公開リポジトリへ置かない。限定公開動画URLは公開してよい場合のみ含める。
+3. public-Gxxx.json を v2-integration/records/ に配置する。
+4. records/manifest.json の games に id と game.revision を追加する。
+   例（G026の第3版を公開する場合に限る）：
+   {"schema":1,"games":[{"id":"G026","revision":3}]}
+   実際のJSONの game.id と game.revision を使用する。複数件の場合は配列に追加する。
+   同一IDの再公開時はJSONとmanifestの版番号を同時に更新する（同一コミット推奨）。
+5. GitHub Pages反映後、Ctrl+F5で確認。
+   旧試合は現行詳細へ、新方式試合はV2詳細へ移動する。成績・タイトルは同じ採用元を使う。
+   旧試合をV2のスコアのみ・部分記録で置換すると、旧個人成績は合算されない。
+   旧記録に確認済みの個人成績がある場合は、置換後の集計を確認してから採用する。
+   採用を取り消す場合はmanifestから対象IDを外す。元の旧データはそのまま残る。
+   公開済みのJSONファイルを削除しても、Git履歴などから取得できることがある。
+
+【今回の範囲・制限】
+- 試合一覧、V2試合詳細、年度別／通算成績、13部門タイトル・歴代記録、動画明細を連携。
+- 旧記録の詳細、選手別ページ、推移グラフ、対戦相手別戦績は現行版。新記録と統一するのは次工程。
+- 旧試合の日付・対戦相手・確定スコア不一致、名簿にない自チーム選手、版番号不一致、重複IDは読み込み拒否。
+- 最終スコアが未確定の試合、Ver.2.9dより前の試合再現情報のないJSONは採用しない。
+- 公開用JSONを各ページで読み込む暫定方式。静的集計の生成と公開更新自動化は次工程。
+- 旧試合一覧に既に掲載済みのYouTube動画は従来どおり表示する。
+- ブラウザ検証はネットワーク・ローカルファイル制限によりHTML直接読込と模擬fetchで実施。
+  GitHub Pagesでの実通信、動画再生、実機印刷、現在の本番データの内容は未検証。

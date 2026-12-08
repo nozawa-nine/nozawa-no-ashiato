@@ -356,9 +356,9 @@
 </header>
 
 <main>
-  <nav class="test-links" aria-label="サイト内ナビゲーション"><a href="stats.html">個人成績を見る</a><a href="../opponents.html">対戦相手別戦績（現行版）</a><a href="stats.html#ranksection">年度別タイトル・歴代記録を見る</a><a href="../trends.html">個人成績の推移グラフ（現行版）</a><a href="../index.html">現行サイトへ戻る</a></nav>
+  <nav class="test-links" aria-label="サイト内ナビゲーション"><a href="stats.html">個人成績を見る</a><a href="stats.html#ranksection">年度別タイトル・歴代記録を見る</a><a href="../index.html">現行サイトへ戻る</a></nav>
 
-  <p class="v2tag">統合テスト版：V2の公開対象試合のみ新しい詳細ページへ移動します。現行版の対戦相手別・推移グラフにはV2記録はまだ反映されません。</p><div class="section-heading">
+  <p class="v2tag">Ver.2.9f テスト版：試合情報は維持し、個人成績は新方式で記録した試合のみ集計します。未記録の試合は詳細記録なしと表示します。</p><div class="section-heading">
     <h2>試合記録</h2>
   </div>
 
@@ -379,8 +379,7 @@
 <script src="merge.js"></script><script src="site-data.js"></script>
 <script>
 
-const API_URL =
-  "https://script.google.com/macros/s/AKfycbzq93sES0c32ta5NPsjpp67mS3e6P9Cstxj79VBWy2RjSKYt2rVwNWt8kX7vQF70McU/exec";
+
 
 
 async function loadGames() {
@@ -393,7 +392,7 @@ async function loadGames() {
 
     const site = await V2Site.load();
     const response = new Response(JSON.stringify(site.games));
-    document.getElementById("staticInfo").textContent="V2統合テスト版｜旧記録 "+(site.games.length-site.imported.size)+"試合／V2記録 "+site.imported.size+"試合";
+    document.getElementById("staticInfo").textContent="Ver.2.9f｜全 "+site.games.length+"試合／再記録済み "+site.imported.size+"試合／未記録 "+(site.games.length-site.imported.size)+"試合";
 
 
     if (!response.ok) {
@@ -436,7 +435,7 @@ async function loadGames() {
         new Date(game.date);
 
       const year =
-        date.getFullYear();
+        Number(new Intl.DateTimeFormat("en-US",{year:"numeric",timeZone:"Asia/Tokyo"}).format(date));
 
 
       if (!seasons[year]) {
@@ -661,11 +660,11 @@ async function loadGames() {
 
 
           const month =
-            date.getMonth() + 1;
+            Number(new Intl.DateTimeFormat("en-US",{month:"numeric",timeZone:"Asia/Tokyo"}).format(date));
 
 
           const day =
-            date.getDate();
+            Number(new Intl.DateTimeFormat("en-US",{day:"numeric",timeZone:"Asia/Tokyo"}).format(date));
 
 
           const scoreFor =
@@ -787,7 +786,7 @@ async function loadGames() {
             </a>
             <div class="game-actions">
               <a class="game-detail-link" href="${detailUrl}">
-                ${game.v2 ? "詳細スコア・試合再現を見る" : "試合詳細を見る"}
+                ${game.recorded ? "試合詳細を見る" : "試合情報を見る（詳細未記録）"}
 
               </a>
             </div>

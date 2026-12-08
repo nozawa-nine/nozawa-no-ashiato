@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>対戦相手別戦績｜野澤の足跡 Ver.2</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Yu Gothic",sans-serif;color:#171717;background:#f3f4f6}
+*{box-sizing:border-box}body{margin:0}a{color:inherit}header{background:#151515;color:#fff;text-align:center;padding:28px 16px 37px}header a{display:inline-block;font-size:.86rem;text-decoration:none;color:#cbd5e1;margin-bottom:20px}header h1{font-size:clamp(1.5rem,5vw,2.25rem);margin:0}header p{font-size:.9rem;color:#cbd5e1;line-height:1.7;margin:10px 0 0}main{max-width:1060px;margin:auto;padding:25px 16px 60px}.notice{border:1px solid #bdd4f8;background:#eaf2ff;color:#1f477e;border-radius:11px;padding:13px 17px;font-size:.85rem;line-height:1.7;margin-bottom:23px}.section-heading{border-left:5px solid #222;padding-left:12px;margin:0 0 15px;font-size:1.25rem}.card{background:white;border-radius:14px;box-shadow:0 3px 12px #0000000c;padding:19px;margin-bottom:18px}.filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;align-items:end}.filters label{display:block;font-weight:600;font-size:.8rem;margin-bottom:6px}.filters input,.filters select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:12px 10px;font:inherit;background:#fff;color:#171717;min-height:44px}.subtle{font-size:.79rem;color:#667085;line-height:1.7}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:#f4f6f8;padding:15px 8px;border-radius:9px;text-align:center}.metric .num{font-weight:800;font-size:1.5rem;display:block}.metric small{font-size:.76rem;color:#64748b}.opponent-title{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin:0 0 13px}.opponent-title h3{font-size:1.1rem;margin:0;word-break:break-word}.opponent-title .meta{color:#64748b;font-size:.82rem;margin-top:5px}.badge{font-size:.72rem;font-weight:700;color:#225b3b;background:#e5f3eb;padding:5px 9px;border-radius:6px}.stats-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.stat{padding:10px 5px;text-align:center;background:#f4f6f8;border-radius:8px}.stat strong{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}.stat span{display:block;font-size:.75rem;color:#6b7280;margin-top:4px}.details{margin-top:17px;border-top:1px solid #e5e7eb;padding-top:12px}.details summary{cursor:pointer;font-weight:700;color:#27589b;padding:5px 0}.table-scroll{overflow-x:auto;margin-top:10px}table{border-collapse:collapse;width:100%;font-size:.83rem;min-width:550px}th,td{border-bottom:1px solid #e5e7eb;padding:11px 9px;text-align:left}th{background:#edf2f5;color:#263342}td:nth-child(3),td:nth-child(4){font-variant-numeric:tabular-nums}td a{color:#245a9b;font-weight:600;text-decoration:underline} .outcome{display:inline-block;padding:3px 7px;border-radius:5px;font-size:.72rem;font-weight:700}.win{background:#e2f3e8;color:#206039}.lose{background:#fbe5e3;color:#a32727}.draw{background:#ededed;color:#555}.noresult{background:#fff3d3;color:#875b09}#resultStatus{margin-bottom:14px;font-size:.86rem;color:#465466}#empty{color:#6b7280;text-align:center;padding:32px}.error{color:#a31e1e;background:#fff0ef;border-radius:8px;padding:17px}.footer{color:#7c8695;text-align:center;font-size:.78rem;padding-top:25px}@media(max-width:700px){.filters{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:repeat(3,1fr)}.card{padding:15px}}
+</style>
+</head>
+<body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
+<header><a href="index.html">← 試合一覧に戻る</a><h1>対戦相手別の通算戦績</h1><p>Ver.2.9i｜対戦数・勝敗・得失点差と過去の試合をまとめて確認</p></header>
+<main>
+<div class="notice"><strong>読み取り専用</strong>　Ver.2の共通試合台帳・公開記録を使用します。詳細未登録でも確定スコアは集計します。全角・半角、英字の大小、前後・連続空白を正規化しますが、別名の自動統合はしません。対戦相手名が空欄の試合は未登録としてまとめます。</div>
+<h2 class="section-heading">表示条件</h2>
+<div class="card filters">
+ <div><label for="search">対戦相手名</label><input id="search" type="search" placeholder="例：Redfingers、ホーミーズ" autocomplete="off"></div>
+ <div><label for="year">集計期間</label><select id="year"><option value="all">通算（全年度）</option></select></div>
+ <div><label for="sort">並び順</label><select id="sort"><option value="games">対戦数が多い順</option><option value="recent">最終対戦日が新しい順</option><option value="rate">勝率が高い順</option><option value="name">対戦相手名順</option></select></div>
+</div>
+<h2 class="section-heading">集計結果</h2>
+<div class="card summary" id="summary" aria-live="polite"><div class="metric"><span class="num">—</span><small>読み込み中</small></div></div>
+<div id="resultStatus" role="status">試合記録を取得しています……</div>
+<section id="opponents" aria-label="対戦相手別の成績"></section>
+<div class="footer">野澤ナイン｜野澤の足跡</div>
+</main>
+<script src="merge.js"></script>
+<script src="site-data.js"></script>
+<script>
+'use strict';
+let sourceGames=[];
+const $=id=>document.getElementById(id);
+const esc=value=>{const div=document.createElement('div');div.textContent=String(value??'');return div.innerHTML;};
+const opponentKey=name=>String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ja');
+const fmtNum=n=>Number(n).toLocaleString('ja-JP');
+const safeScore=v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):null;
+const dtf=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});
+function jstDate(value){
+  const date=new Date(value);if(Number.isNaN(date.getTime()))return null;
+  const p=Object.fromEntries(dtf.formatToParts(date).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function preparedGames(games){
+  if(!Array.isArray(games))throw Error('APIの応答が試合配列ではありません');
+  const ids=new Set();
+  return games.map((g,i)=>{
+    const id=String(g.id??'').trim();
+    if(!/^G\d+$/.test(id))throw Error(`試合IDが不正です（${i+1}件目）`);
+    if(ids.has(id))throw Error(`試合IDが重複しています：${id}`);ids.add(id);
+    const name=String(g.opponent??'').trim(),day=jstDate(g.date);
+    if(!day)throw Error(`試合日が不正です：${id}`);
+    return {id,name:name||'対戦相手未登録',key:name?'named:'+opponentKey(name):'__unnamed__',day,recorded:g.recorded===true,home:safeScore(g.scoreFor),away:safeScore(g.scoreAgainst)};
+  });
+}
+function aggregateOpponents(games){
+  const map=new Map();
+  for(const g of games){
+    if(!map.has(g.key))map.set(g.key,{key:g.key,name:g.name,games:[],wins:0,losses:0,draws:0,unscored:0,for:0,against:0,latest:''});
+    const a=map.get(g.key);a.games.push(g);if(g.day>a.latest)a.latest=g.day;
+    if(g.home===null||g.away===null){a.unscored++;continue;}
+    a.for+=g.home;a.against+=g.away;
+    if(g.home>g.away)a.wins++;else if(g.home<g.away)a.losses++;else a.draws++;
+  }
+  return [...map.values()].map(a=>({...a,played:a.wins+a.losses+a.draws,rate:a.wins+a.losses>0?a.wins/(a.wins+a.losses):null}));
+}
+function outcome(g){if(g.home===null||g.away===null)return ['未確定','noresult'];if(g.home>g.away)return ['勝','win'];if(g.home<g.away)return ['負','lose'];return ['分','draw'];}
+function fmtDate(d){const [y,m,day]=d.split('-');return `${y}/${m}/${day}`;}
+function render(){
+  const year=$('year').value,q=opponentKey($('search').value),sort=$('sort').value;
+  const selected=sourceGames.filter(g=>year==='all'||g.day.slice(0,4)===year);
+  let grouped=aggregateOpponents(selected).filter(a=>opponentKey(a.name).includes(q));
+  const displayed=grouped.flatMap(a=>a.games);
+  const wins=grouped.reduce((t,a)=>t+a.wins,0),losses=grouped.reduce((t,a)=>t+a.losses,0),draws=grouped.reduce((t,a)=>t+a.draws,0),unscored=grouped.reduce((t,a)=>t+a.unscored,0);
+  $('summary').innerHTML=`<div class="metric"><span class="num">${fmtNum(displayed.length)}</span><small>試合数</small></div><div class="metric"><span class="num">${fmtNum(grouped.length)}</span><small>対戦相手グループ数</small></div><div class="metric"><span class="num">${wins}勝 ${losses}敗 ${draws}分</span><small>勝敗</small></div><div class="metric"><span class="num">${unscored}</span><small>得点未確定の試合</small></div>`;
+  if(sort==='games')grouped.sort((a,b)=>b.games.length-a.games.length||b.latest.localeCompare(a.latest)||a.name.localeCompare(b.name,'ja'));
+  if(sort==='recent')grouped.sort((a,b)=>b.latest.localeCompare(a.latest)||b.games.length-a.games.length);
+  if(sort==='rate')grouped.sort((a,b)=>(b.rate??-1)-(a.rate??-1)||b.games.length-a.games.length);
+  if(sort==='name')grouped.sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+  $('resultStatus').textContent=`${grouped.length}グループを表示中（検索・年度で絞り込んだ戦績）。勝率は「勝利数 ÷（勝利数＋敗北数）」で計算し、引き分け・得点未確定試合を除きます。`;
+  $('opponents').innerHTML=grouped.length?grouped.map(a=>{
+    const past=a.games.slice().sort((x,y)=>y.day.localeCompare(x.day)||y.id.localeCompare(x.id));
+    const lines=past.map(g=>{const [label,klass]=outcome(g);return `<tr><td>${fmtDate(g.day)}</td><td><a href="${V2Site.detail(g)}">${esc(g.id)}</a></td><td>${g.home===null?'—':fmtNum(g.home)} - ${g.away===null?'—':fmtNum(g.away)}</td><td><span class="outcome ${klass}">${label}</span></td><td>${g.recorded?'V2登録済':'詳細未登録'}</td></tr>`;}).join('');
+    return `<article class="card"><div class="opponent-title"><div><h3>${esc(a.name)}</h3><div class="meta">最終対戦：${fmtDate(a.latest)}　／　${a.games.length}試合</div></div><span class="badge">${a.wins}勝 ${a.losses}敗 ${a.draws}分${a.unscored?`・未確定${a.unscored}`:''}</span></div><div class="stats-grid"><div class="stat"><strong>${fmtNum(a.games.length)}</strong><span>対戦数</span></div><div class="stat"><strong>${a.rate===null?'—':(a.rate*100).toFixed(1)+'%'}</strong><span>勝率</span></div><div class="stat"><strong>${fmtNum(a.for)}</strong><span>総得点</span></div><div class="stat"><strong>${fmtNum(a.against)}</strong><span>総失点</span></div><div class="stat"><strong>${a.for-a.against>0?'+':''}${fmtNum(a.for-a.against)}</strong><span>得失点差</span></div><div class="stat"><strong>${a.unscored}</strong><span>未確定</span></div></div><details class="details"><summary>過去の対戦 ${past.length}試合を表示</summary><div class="table-scroll"><table><thead><tr><th>試合日</th><th>試合ID・詳細</th><th>スコア</th><th>結果</th><th>記録状況</th></tr></thead><tbody>${lines}</tbody></table></div></details></article>`;
+  }).join(''):'<div class="card" id="empty">該当する対戦相手はありません。</div>';
+}
+async function load(){
+  try{
+    const site=await V2Site.load();
+    sourceGames=preparedGames(site.games);
+    $('staticInfo').textContent=`Ver.2共通公開データ｜${sourceGames.length}試合（V2登録済 ${sourceGames.filter(g=>g.recorded).length}試合）`;
+    for(const y of [...new Set(sourceGames.map(g=>g.day.slice(0,4)))].sort((a,b)=>b.localeCompare(a))){const option=document.createElement('option');option.value=y;option.textContent=y+'年';$('year').append(option);}
+    render();
+  }catch(error){
+    console.error(error);$('staticInfo').textContent='公開データ読み込み失敗';$('summary').innerHTML='';$('resultStatus').textContent='取得失敗';$('opponents').innerHTML=`<p class="error">試合記録を取得できませんでした。公開JSONの配置やデータ形式を確認してください。<span class="subtle">（${esc(error.message)}）</span></p>`;
+  }
+}
+for(const id of ['search','year','sort'])$(id).addEventListener(id==='search'?'input':'change',()=>{if(sourceGames.length||$('staticInfo').textContent.startsWith('Ver.2共通'))render()});
+load();
+</script>
+</body>
+</html>

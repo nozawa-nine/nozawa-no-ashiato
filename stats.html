@@ -1,27 +1,173 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>個人成績・タイトル｜野澤の足跡 V2統合テスト</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f0f2f5;color:#20313e;font:14px/1.65 system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:24px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 12px}section{background:white;border:1px solid #dce4ea;border-radius:12px;padding:18px;margin:16px 0}button,select,input{font:inherit;padding:8px;border:1px solid #bacbd8;border-radius:6px;background:white;color:inherit}button{cursor:pointer}button.primary{background:#176348;color:white;border-color:#176348}button:disabled{opacity:.5;cursor:default}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.cards>div{background:#f1f5f4;padding:14px;border-radius:8px}.num{font-size:26px;font-weight:700;display:block}.scroll{overflow:auto;max-height:560px}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:7px 10px;border-bottom:1px solid #e0e5e8;text-align:right}th{background:#e9efed;position:sticky;top:0}td:first-child,th:first-child{text-align:left}small,.muted{color:#61717b}.notice{background:#fff8e8;border:1px solid #e2d4ad;padding:10px;border-radius:7px}#status{white-space:pre-wrap}a{color:#176348}details summary{cursor:pointer} @media(max-width:600px){main{padding:12px}section{padding:12px}}
-.rankgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.rankcard{border:1px solid #dce4ea;border-radius:9px;padding:12px}.rankcard h3{font-size:15px;margin:0 0 8px}.rankrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-top:1px solid #e3e9e7;align-items:start}.rankrow:first-of-type{background:#edf5ef}.rankvalue{font-weight:bold;font-variant-numeric:tabular-nums}.ranknote{font-size:12px;color:#61717b;margin-top:8px}.rankgroup{margin:18px 0 8px}  .cliplink{border:0;background:transparent;color:#176348;text-decoration:underline;padding:0 3px;font-weight:700;cursor:pointer}.cliplink:focus-visible{outline:2px solid #176348}dialog{border:1px solid #bdcbd0;border-radius:12px;padding:20px;width:min(920px,95vw);max-height:85vh;color:#20313e}dialog::backdrop{background:#15252e99}dialog .scroll{max-height:55vh}dialog h2{margin:0}dialog .row{justify-content:space-between}dialog td:nth-child(2),dialog th:nth-child(2){text-align:left}</style><style>.v2nav{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0}.v2nav a{color:#19527c;font-weight:600}.v2tag{background:#e7effa;color:#23466d;padding:10px 14px;border-radius:7px;font-size:13px} @media print{.v2nav,.v2tag{display:none!important}}</style><main><h1>個人成績・タイトル｜野澤の足跡</h1><nav class="v2nav" aria-label="サイト内ナビゲーション"><a href="index.html">試合一覧</a><a href="stats.html">個人成績</a><a href="stats.html#ranksection">タイトル・歴代記録</a><a href="../index.html">現行サイトへ戻る</a></nav><p class="v2tag">Ver.2.9f：個人成績は新方式の公開記録のみを使用します。未記録試合の個人成績は集計しません。</p><p id="status" role="status">公開データを読み込み中…</p><div id="statsContent" hidden><section><div class="row"><h2>集計対象</h2><select id="scope" aria-label="集計年度"><option value="all">通算</option></select></div><div class="cards" id="cards"></div><p id="coverage" class="muted"></p><details><summary>試合ごとの記録状況を確認</summary><div class="scroll"><table id="games"></table></div></details></section><section><h2>打撃・走塁成績</h2><p class="notice">下線付きの成績数値をクリックすると、その選手の個別プレーと動画時刻を確認できます。動画は公開用JSONで許可されたもののみ表示します。</p><p class="muted">確認済み記録の合計。— は算出不可。※は選手の記録欠損・打点未確定など。未記録試合・区間があるため、全期間の完全な成績とは限りません。被投球数の平均は投球経過が完全な打席のみ。</p><div class="scroll"><table id="bat"></table></div></section><section><h2>投手成績</h2><p class="muted">確認済み記録の合計。自責点未確定の投手は防御率を保留。暴投・ボークなど未対応項目はこのテスト版では非表示です。</p><div class="scroll"><table id="pit"></table></div></section><section id="ranksection"><h2>タイトル・歴代記録（上位3位）</h2><p class="notice">確認済み記録の参考順位です。未記録試合・区間を含む場合、実際の順位とは異なる可能性があります。規定数は全対象試合数から算出します。個人成績に欠損がある率系は対象外です。最多部門は確認分のみ、0件は対象外です。</p><div class="row"><label>規定打席／試合 <select id="paRule"><option value="0">なし（参考）</option><option value="1">1.0</option><option value="2" selected>2.0</option><option value="3.1">3.1</option></select></label><label>規定投球回／試合 <select id="ipRule"><option value="0">なし（参考）</option><option value="0.5">0.5</option><option value="1" selected>1.0</option><option value="2">2.0</option></select></label></div><p id="rankrule" class="muted"></p><h3 id="periodTitle" class="rankgroup">期間別タイトル</h3><div id="periodRanks" class="rankgrid"></div><h3 class="rankgroup">歴代記録（通算）</h3><div id="careerRanks" class="rankgrid"></div><h3 class="rankgroup">歴代記録（単年度）</h3><p class="muted">各年度の規定を適用して選手・年度の組を比較します。同じ選手が複数年度で入ることがあります。</p><div id="seasonRanks" class="rankgrid"></div></section></div></main><dialog id="clipDialog" aria-labelledby="clipTitle"><div class="row"><h2 id="clipTitle">プレー明細</h2><button id="clipClose" autofocus>閉じる</button></div><p id="clipSummary"></p><p id="clipNotice" class="notice"></p><div class="scroll"><table><thead><tr><th>日付</th><th>対戦相手</th><th>イニング</th><th>結果</th><th>映像</th></tr></thead><tbody id="clipRows"></tbody></table></div><p class="muted">リンクは入力時に記録した再生位置です。実際のプレー開始時刻とは異なる場合があります。</p></dialog>
-<script src="merge.js"></script><script src="site-data.js"></script><script>const specs=[['AVG','首位打者','bat','rate'],['H','最多安打','bat'],['HR','最多本塁打','bat'],['RBI','最多打点','bat'],['SB','最多盗塁','bat'],['R','最多得点','bat'],['doubles','最多二塁打','bat'],['OBP','最高出塁率','bat','rate'],['OPS','最高OPS','bat','rate'],['runRate','最高得点率','bat','reach'],['ERA7','最優秀防御率（7回換算）','pit','rate',true],['SO','最多奪三振','pit'],['G','最多登板','pit']];
-function ruleFor(r,pa,ip){return {pa:Math.ceil(r.selected.length*pa-1e-9),outs:Math.ceil(r.selected.length*ip*3-1e-9)}}
-function rankEntries(r,s,pa,ip,y=null){let [k,,type,kind]=s,rule=ruleFor(r,pa,ip);return r.players.flatMap(p=>{let a=type==='pit'?p.pitching:p;let v=a[k];if(kind==='reach'&&(p.reach<10||p.reachUnknown||p.batPartial))return [];if(kind==='rate'&&(type==='pit'?(a.outs<rule.outs||p.pitPartial||p.erUnknown):(p.PA<rule.pa||p.batPartial)))return [];if(v==null||!Number.isFinite(v)||(!kind&&v<=0))return [];return [{id:p.id,name:p.name,v,y,partial:type==='pit'?p.pitPartial||p.erUnknown:p.batPartial||(k==='RBI'&&p.rbiUnknown),gap:type==='pit'?r.pitGap:r.batGap}]});}
-function top3(entries,s){let sorted=[...entries].sort((a,b)=>(s[4]?a.v-b.v:b.v-a.v)||a.name.localeCompare(b.name,'ja')||String(a.y).localeCompare(String(b.y)));let out=[],last=null;for(let i=0;i<sorted.length;i++){let e=sorted[i];if(last===null||Math.abs(e.v-last.v)>1e-10){if(i>=3)break;last={rank:i+1,v:e.v,entries:[]};out.push(last)}last.entries.push(e)}return out}
-function rankFormat(v,s){return s[3]==='reach'?(v*100).toFixed(1)+'%':s[3]?v.toFixed(3):String(v)}
-if(typeof module!=='undefined')module.exports={specs,ruleFor,rankEntries,top3,rankFormat};
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>個人成績｜野澤の足跡</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans JP','Yu Gothic',sans-serif;background:#f3f4f6;color:#171717}header{background:#111;color:#fff;text-align:center;padding:30px 16px}header a{color:#bbb;text-decoration:none;font-size:13px}header h1{margin:12px 0 0;font-size:24px}main{max-width:1700px;margin:auto;padding:28px 15px 70px}.card{background:#fff;border-radius:13px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px #0000000d}h2{font-size:18px;margin:0 0 15px;border-left:5px solid #222;padding-left:10px}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}select,button{padding:10px;border:1px solid #cbd5d1;border-radius:7px;background:white}button{background:#174b3b;color:#fff;border:0;cursor:pointer}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}th{min-width:52px}th:first-child{min-width:56px}th,td{border-bottom:1px solid #e1e5e2;padding:10px 9px;text-align:right}th{background:#eaf0ec}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}th:first-child{background:#eaf0ec}th.sortable{cursor:pointer;user-select:none}th.sortable:hover{background:#dce9e1}th.sortable:focus-visible{outline:2px solid #174b3b;outline-offset:-2px}th.sortable[aria-sort="ascending"],th.sortable[aria-sort="descending"]{background:#d5e5dc}.sort-hint{font-size:12px;color:#666;margin:-5px 0 12px}.muted{font-size:12px;color:#666;line-height:1.8}.error{color:#a22}.player-link{color:#174b3b;font-weight:700;text-decoration:underline;text-underline-offset:3px}.player-link:focus-visible{outline:2px solid #174b3b}footer{text-align:center;color:#888;font-size:12px;padding:25px}
+/* 最新のstats.htmlにある表の中央揃え・2列固定・交互背景を維持 */
+#bat th,#bat td,#pit th,#pit td{text-align:center}
+#bat tbody td:nth-child(-n+2),#pit tbody td:nth-child(-n+2){background:#fff}
+#bat th:nth-child(2n+4),#bat td:nth-child(2n+4),#pit th:nth-child(2n+4),#pit td:nth-child(2n+4){background:#edf3ef}
+#bat tbody tr:hover td,#pit tbody tr:hover td{background:#dce9e1}
+#bat th:first-child,#bat td:first-child,#pit th:first-child,#pit td:first-child{position:sticky;left:0;width:58px;min-width:58px;max-width:58px;z-index:3;background:#fff}
+#bat th:nth-child(2),#bat td:nth-child(2),#pit th:nth-child(2),#pit td:nth-child(2){position:sticky;left:58px;min-width:92px;z-index:2;background:#fff;box-shadow:2px 0 3px #00000012}
+#bat thead th:first-child,#pit thead th:first-child{z-index:5;background:#eaf0ec}
+#bat thead th:nth-child(2),#pit thead th:nth-child(2){z-index:4;background:#eaf0ec}
+#bat tbody tr:hover td:nth-child(-n+2),#pit tbody tr:hover td:nth-child(-n+2){background:#dce9e1}
+/* 集計状況 */
+.api-config{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.api-config label{font-size:12px;font-weight:700}
+.api-config input{min-width:260px;flex:1;padding:10px;border:1px solid #cbd5d1;border-radius:7px}
+.api-info{font-size:12px;color:#666;margin-top:8px}
+#year[hidden],#yearLabel[hidden],[hidden]{display:none!important}
+</style></head><body>
+<div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
+<header><a href="index.html">← 野澤の足跡に戻る</a><h1>個人成績</h1><p><a href="titles.html" style="color:#dbeafe">年度別タイトル・歴代記録を見る</a>　／　<a href="trends.html" style="color:#dbeafe">個人成績の推移グラフを見る</a></p></header>
+<main><section class="card"><h2>集計範囲</h2><div class="controls"><label for="scope">期間</label><select id="scope"><option value="all">通算</option><option value="year">年度別</option></select><label for="year" id="yearLabel" hidden>年度</label><select id="year" hidden></select><button id="reload">集計する</button></div><p class="muted" id="status">読み込み中……</p><p class="muted">年度は1月〜12月。得点※は暫定値。「その他」の打席は集計対象外です。防御率は9回換算・7回換算を併記しています。</p></section>
+<section class="card"><h2>打撃・走塁成績</h2><p class="sort-hint">初期表示は背番号順。項目名をクリックすると並べ替えできます（降順 ⇄ 昇順）。選手名から年度別成績へ移動できます。</p><p class="muted">出塁数＝安打＋四球＋死球＋失策出塁＋野選（本塁打含む）。得点率＝得点※÷出塁数。代走・振り逃げ等は現行記録では厳密に反映できません。※付きの得点率は参考値、—は算出不可です。</p><div class="scroll"><table id="bat"></table></div><div id="runRateRank" style="margin-top:16px"></div></section>
+<section class="card"><h2>投手成績</h2><p class="sort-hint">初期表示は背番号順。項目名をクリックすると並べ替えできます（降順 ⇄ 昇順）。</p><div class="scroll"><table id="pit"></table></div></section></main><footer>© 野澤ナイン</footer>
+<script src="static-data.js"></script>
+<script src="run-rate.js"></script>
+<script>
 
-const $=id=>document.getElementById(id);let catalog=null,imported=new Map(),demo=false;
-const fmt=(v,n=3)=>v===null?'—':v.toFixed(n), pct=v=>v===null?'—':(100*v).toFixed(1)+'%';
-function table(id,headers,rows){let el=$(id);el.replaceChildren();let h=el.createTHead().insertRow();for(let k of headers){let c=document.createElement('th');c.textContent=k;h.append(c)}let b=el.createTBody();for(let row of rows){let tr=b.insertRow();for(let v of row){let c=tr.insertCell();c.textContent=v}}}
-function render(){let years=[...new Set([...catalog.games.map(g=>year(g.date)),...[...imported.values()].map(x=>year(x.game.date))])].sort().reverse(),value=$('scope').value;$('scope').replaceChildren(new Option('通算','all'),...years.map(y=>new Option(y+'年',y)));$('scope').value=years.includes(value)?value:'all';let r=aggregate(catalog,imported,$('scope').value);let v=r.selected.filter(g=>g.recorded).length;$('cards').replaceChildren(...[['対象試合',r.selected.length],['再記録済み',v],['未記録',r.selected.length-v],['安打（確認分）',r.players.some(p=>p.PA>0)?r.players.reduce((a,p)=>a+p.H,0):'—']].map(([label,n])=>{let e=document.createElement('div'),s=document.createElement('span');s.className='num';s.textContent=n;e.append(label,s);return e}));$('coverage').textContent=(v===0?'個人成績はまだ登録されていません。 ':'')+(r.batGap?'打撃の未記録試合・区間あり。 ':'')+(r.pitGap?'投手の未記録試合・区間あり。':'');table('games',['試合','日付','対戦相手','記録状況','得点','失点'],r.selected.map(g=>['試合情報',day(g.date),g.opponent,g.recorded?(g.x.finalScore?'スコアのみ':g.x.gaps.some(Boolean)?'一部記録':'記録済み'):'未記録',g.scoreFor,g.scoreAgainst]));let p=r.players;table('bat',['選手','打席','打数','安打','二塁打','三塁打','本塁打','塁打','四球','死球','三振','犠打','犠飛','併殺','打点','得点','盗塁','盗塁死','盗塁成功率','打率','出塁率','長打率','OPS','出塁数','得点率','詳細打席数','平均被投球数'],p.map(q=>[q.name+(q.batPartial||q.rbiUnknown?' ※':''),...['PA','AB','H','doubles','triples','HR','TB','BB','HBP','SO','SH','SF','GDP'].map(k=>q[k]),q.RBI+(q.rbiUnknown?'＋不明':''),q.R,q.SB,q.CS,pct(div(q.SB,q.SB+q.CS)),fmt(q.AVG),fmt(q.OBP),fmt(q.SLG),fmt(q.OPS),q.reachUnknown?'—':q.reach,pct(q.runRate),q.new.complete,fmt(q.avgP,2)]));table('pit',['選手','登板','投球回','対戦打者','被安打','被本塁打','与四球','与死球','奪三振','失点','自責点','防御率7回','防御率9回','WHIP'],p.filter(q=>q.pitching.G>0).map(q=>{let a=q.pitching;return [q.name+(q.pitPartial||q.erUnknown?' ※':''),a.G,a.IP,a.BF,a.H,a.HR,a.BB,a.HBP,a.SO,a.R,a.ER+(q.erUnknown?'＋不明':''),fmt(a.ERA7,2),fmt(a.ERA9,2),fmt(a.WHIP,2)]}));}
-function rankPanel(id,periods,pa,ip){const root=$(id);root.replaceChildren();for(const s of specs){let card=document.createElement('article');card.className='rankcard';card.dataset.metric=s[0];let h=document.createElement('h3');h.textContent=s[1];card.append(h);let groups=top3(periods.flatMap(([y,r])=>rankEntries(r,s,pa,ip,y)),s);if(!groups.length){let msg=document.createElement('p');msg.className='muted';msg.textContent='該当者なし';card.append(msg)}for(let g of groups){let row=document.createElement('div');row.className='rankrow';let place=document.createElement('span'),names=document.createElement('span'),val=document.createElement('span');place.textContent=g.rank+'位';names.textContent=g.entries.map(e=>e.name+(e.y?'（'+e.y+'年）':'')+(e.partial?' ※':'')).join('・');val.className='rankvalue';val.textContent=rankFormat(g.v,s);row.append(place,names,val);card.append(row)}let n=document.createElement('p');n.className='ranknote';n.textContent=(s[3]==='reach'?'出塁10回以上・要確認除外':s[3]==='rate'?'規定数適用・欠損除外':'確認済み件数')+(periods.some(([,r])=>s[2]==='pit'?r.pitGap:r.batGap)?' ／ 未記録あり':'');card.append(n);root.append(card)}}
-function renderRanks(){let pa=Number($('paRule').value),ip=Number($('ipRule').value),scope=$('scope').value,cur=aggregate(catalog,imported,scope),career=scope==='all'?cur:aggregate(catalog,imported),years=[...new Set(career.selected.map(g=>year(g.date)))].sort().reverse(),rule=ruleFor(cur,pa,ip);$('periodTitle').textContent=(scope==='all'?'通算':scope+'年')+'タイトル';$('rankrule').textContent='対象 '+cur.selected.length+'試合 ／ 規定打席 '+rule.pa+' ／ 規定投球回 '+Math.floor(rule.outs/3)+'.'+rule.outs%3+'（投球アウト '+rule.outs+'）';rankPanel('periodRanks',[[null,cur]],pa,ip);rankPanel('careerRanks',[[null,career]],pa,ip);rankPanel('seasonRanks',years.map(y=>[y,aggregate(catalog,imported,y)]),pa,ip)}
-const renderBase=render;render=function(){renderBase();renderRanks()};$('paRule').onchange=renderRanks;$('ipRule').onchange=renderRanks;$('scope').onchange=render;const clipTypes={H:['安打','bat',['single','double','triple','hr']],HR:['本塁打','bat',['hr']],SO:['三振','bat',['k','drop']],BB:['四球','bat',['walk']],HBP:['死球','bat',['hbp']],SB:['盗塁','run',['SB']],CS:['盗塁死','run',['CS']],pSO:['奪三振','pit',['k','drop']],pH:['被安打','pit',['single','double','triple','hr']],pHR:['被本塁打','pit',['hr']],pBB:['与四球','pit',['walk']],pHBP:['与死球','pit',['hbp']]};
-const clipResult={single:'単打',double:'二塁打',triple:'三塁打',hr:'本塁打',k:'三振',drop:'振り逃げ',walk:'四球',hbp:'死球',SB:'盗塁成功',CS:'盗塁死'};
-function clipUrl(v){return v&&typeof v.id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(v.id)&&typeof v.seconds==='number'&&Number.isFinite(v.seconds)&&v.seconds>=0&&v.seconds<=8640000?'https://www.youtube.com/watch?v='+v.id+'&t='+Math.floor(v.seconds)+'s':null;}
-function collectClips(selected,pid,metric){const spec=clipTypes[metric];if(!spec)return [];const [,kind,results]=spec;let out=[];for(const g of selected){if(!g.recorded)continue;const x=g.x;const rows=Array.isArray(x.clips)?x.clips:kind==='bat'&&Array.isArray(x.pa)?x.pa.filter(p=>p.t===0).map(p=>({...p,kind:'bat'})):[];const seen=new Set();for(const c of rows){if(!c||c.id!=='0-'+pid||c.kind!==kind||!results.includes(c.result)||!Number.isSafeInteger(c.h)||c.h<0||!Number.isSafeInteger(c.seq)||c.seq<1||seen.has(c.seq))continue;seen.add(c.seq);out.push({game:g.id,date:day(g.date),opponent:g.opponent,h:c.h,seq:c.seq,result:c.result,direction:typeof c.direction==='string'?c.direction:'',url:clipUrl(c.video),seconds:clipUrl(c.video)?Math.floor(c.video.seconds):null});}}return out.sort((a,b)=>b.date.localeCompare(a.date)||a.game.localeCompare(b.game)||a.seq-b.seq);}
-function stampText(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
-function showClips(pid,metric){const r=aggregate(catalog,imported,$('scope').value),q=r.players.find(p=>p.id===pid);if(!q)return;const spec=clipTypes[metric],total=metric.startsWith('p')?q.pitching[metric.slice(1)]:q[metric],rows=collectClips(r.selected,pid,metric),linked=rows.filter(c=>c.url).length;const title=$('clipTitle');title.textContent=q.name+'｜'+spec[0]+'（'+($('scope').value==='all'?'通算':$('scope').value+'年')+'）';$('clipSummary').textContent='成績の確認済み件数 '+total+' ／ V2プレー明細 '+rows.length+' ／ 動画時刻あり '+linked+(demo?'（架空データ・外部再生なし）':'');$('clipNotice').textContent=(rows.length>total?'明細と集計が一致しません。公開データを確認してください。':total>rows.length?'明細未収録 '+(total-rows.length)+' 件。個別プレーへの紐付けがない記録です。':'確認済み件数と明細数が一致しています。')+' 未記録区間は件数に含まれない場合があります。';const body=$('clipRows');body.replaceChildren();for(const c of rows){let tr=body.insertRow();for(const v of [c.date,c.opponent,Math.floor(c.h/2)+1+'回'+(c.h%2?'裏':'表'),clipResult[c.result]+(c.direction?'・'+c.direction:'')])tr.insertCell().textContent=v;let cell=tr.insertCell();if(c.url&&!demo){let a=document.createElement('a');a.href=c.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=stampText(c.seconds)+' から再生';cell.append(a)}else cell.textContent=c.url?'サンプル '+stampText(c.seconds):'動画時刻なし／非公開';}if(!rows.length){let tr=body.insertRow(),td=tr.insertCell();td.colSpan=5;td.textContent='個別プレー明細はありません。'}$('clipDialog').showModal();}
-function wireClipCells(){const r=aggregate(catalog,imported,$('scope').value);const tables=[['bat',r.players,{3:'H',6:'HR',8:'BB',9:'HBP',10:'SO',16:'SB',17:'CS'}],['pit',r.players.filter(q=>q.pitching.G>0),{4:'pH',5:'pHR',6:'pBB',7:'pHBP',8:'pSO'}]];for(const [id,players,cols] of tables){[...$(id).tBodies[0].rows].forEach((tr,i)=>{const p=players[i];for(const [col,metric] of Object.entries(cols)){const td=tr.cells[Number(col)];const count=metric.startsWith('p')?p.pitching[metric.slice(1)]:p[metric];if(!count)continue;const b=document.createElement('button');b.className='cliplink';b.type='button';b.textContent=td.textContent;b.title=p.name+' の'+clipTypes[metric][0]+'の明細';b.setAttribute('aria-label',b.title+' '+count+'件');b.onclick=()=>showClips(p.id,metric);td.replaceChildren(b);}});}}
-const renderBeforeClips=render;render=function(){renderBeforeClips();wireClipCells();const r=aggregate(catalog,imported,$('scope').value);[...$('games').tBodies[0].rows].forEach((tr,i)=>{let g=r.selected[i],a=document.createElement('a');a.href=V2Site.detail({id:g.id,recorded:g.recorded});a.textContent=tr.cells[0].textContent;tr.cells[0].replaceChildren(a)})};$('scope').onchange=render;$('clipClose').onclick=()=>$('clipDialog').close();
-V2Site.load().then(site=>{catalog=site.catalog;imported=site.imported;render();$('status').textContent='Ver.2.9f：新方式の公開記録 '+imported.size+'試合';$('statsContent').hidden=false;}).catch(e=>{$('status').textContent='読み込み失敗：'+e.message;});
+const $ = id => document.getElementById(id);
+const fmt = n => n == null || !Number.isFinite(Number(n)) ? '---' : Number(n).toFixed(3);
+const DEFAULT_STATS_API_URL = 'https://script.google.com/macros/s/AKfycbywwCt64Kf-1AsbwuSbkH0Ch04REDeoViQ4C7vWLHPQHQ60QM4L5_2387irVW_sOlLMMQ/exec';
+function getStatsApi() { return DEFAULT_STATS_API_URL; }
+async function request(scope, value) {
+  const u = new URL(getStatsApi());
+  u.searchParams.set('scope', scope);
+  if (value) u.searchParams.set('value', value);
+  const response = await staticFetch(u, {redirect:'follow'});
+  if (!response.ok) throw Error('HTTP ' + response.status);
+  const data = await response.json();
+  if (!data || data.ok !== true || !Array.isArray(data.players))
+    throw Error(data?.error || 'APIの返却データが不正です');
+  return data;
+}
 
-</script>
+const sortState = {bat:{key:null,dir:'desc'},pit:{key:null,dir:'desc'}};
+let latestPlayers = [], currentResult = null, loadSerial = 0;
+const battingCols=[['背番号','number'],['選手','name'],['打席','PA'],['打数','AB'],['安打','H'],['二塁打','doubles'],['三塁打','triples'],['本塁打','HR'],['打点','RBI'],['得点※','R'],['出塁数','reachCount'],['得点率','runRate','percent'],['四球','BB'],['死球','HBP'],['三振','SO'],['犠打','SH'],['犠飛','SF'],['打率','AVG',true],['出塁率','OBP',true],['長打率','SLG',true],['OPS','OPS',true],['盗塁','SB'],['盗塁死','CS'],['盗塁成功率','stealRate',true]];
+const pitchingCols=[['背番号','number'],['選手','name'],['登板','G'],['投球回','outs','ip'],['対戦打者','BF'],['被安打','H'],['被本塁打','HR'],['与四球','BB'],['与死球','HBP'],['奪三振','SO'],['暴投','WP'],['ボーク','BK'],['失点','R'],['自責点','ER'],['防御率(9回)','ERA9',true],['防御率(7回)','ERA7',true]];
+function rawValue(p,col,isPitch) {
+  if (col[1]==='name'||col[1]==='number') return p[col[1]];
+  return (isPitch ? p.pitching : p)?.[col[1]];
+}
+function formattedValue(p,col,isPitch) {
+  const val=rawValue(p,col,isPitch);
+  if (col[2]==='percent') return NozawaRunRate.format(val)+(p.runRateIssue&&val!=null?'※':'');
+  if (col[2]==='ip') return p.pitching?.IP ?? '---';
+  if (col[1]==='number') return val ?? '---';
+  return col[2]===true ? fmt(val) : val ?? '---';
+}
+function numberOrder(a,b) {
+  const x=a.number,y=b.number;
+  if(x==null)return y==null?0:1;
+  if(y==null)return -1;
+  return Number(x)-Number(y);
+}
+function sortedPlayers(id,cols) {
+  const state=sortState[id];
+  const visible=(id==='pit' ? latestPlayers.filter(p=>Number(p.pitching?.G)>0) : latestPlayers).slice().sort(numberOrder);
+  const indexed=visible.map((p,i)=>({p,i}));
+  if(state.key===null)return indexed.map(x=>x.p);
+  const col=cols[state.key],isPitch=id==='pit';
+  indexed.sort((a,b)=>{
+    const x=rawValue(a.p,col,isPitch),y=rawValue(b.p,col,isPitch);
+    const missingX=x==null||x==='', missingY=y==null||y==='';
+    if(missingX!==missingY)return missingX?1:-1;
+    if(missingX)return a.i-b.i;
+    const cmp=col[1]==='name'?String(x).localeCompare(String(y),'ja'):Number(x)-Number(y);
+    return cmp===0?a.i-b.i:(state.dir==='asc'?cmp:-cmp);
+  });
+  return indexed.map(x=>x.p);
+}
+function drawTable(id,cols) {
+  const t=$(id);t.replaceChildren();const tr=t.createTHead().insertRow(),state=sortState[id];
+  cols.forEach((col,i)=>{
+    const th=document.createElement('th'),active=state.key===i;
+    th.textContent=col[0]+(active?(state.dir==='asc'?' ▲':' ▼'):'');
+    th.className='sortable';th.tabIndex=0;th.setAttribute('role','button');
+    th.setAttribute('aria-label',col[0]+'で並べ替え');
+    th.setAttribute('aria-sort',active?(state.dir==='asc'?'ascending':'descending'):'none');
+    const toggle=()=>{
+      if(state.key===i)state.dir=state.dir==='desc'?'asc':'desc';
+      else{state.key=i;state.dir=(col[1]==='name'||col[1]==='number')?'asc':'desc';}
+      drawTable(id,cols);t.tHead.rows[0].cells[i].focus();
+    };
+    th.addEventListener('click',toggle);
+    th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+    tr.appendChild(th);
+  });
+  const body=t.createTBody();
+  sortedPlayers(id,cols).forEach(p=>{
+    const row=body.insertRow();
+    cols.forEach(col=>{
+      const td=row.insertCell();
+      if(col[1]==='name') {
+        const a=document.createElement('a');
+        const dest=new URL('player.html',location.href);
+        dest.searchParams.set('id',p.id);
+        a.href=dest.href;a.className='player-link';a.textContent=p.name;td.appendChild(a);
+      } else {td.textContent=String(formattedValue(p,col,id==='pit'));if(['reachCount','runRate'].includes(col[1])&&p.runRateIssue)td.title=p.runRateIssue;}
+    });
+  });
+}
+function labelScope(scope,value){return scope==='year' ? value+'年' : '通算';}
+function refreshYearOptions(years) {
+  if(!Array.isArray(years))return;
+  const dropdown=$('year'),previous=dropdown.value;
+  dropdown.replaceChildren();
+  years.forEach(y=>{const opt=document.createElement('option');opt.value=y;opt.textContent=y+'年';dropdown.appendChild(opt);});
+  if(years.includes(previous))dropdown.value=previous;
+  $('scope').querySelector('option[value="year"]').disabled=years.length===0;
+  if(years.length===0 && $('scope').value==='year')$('scope').value='all';
+  updateControls();
+}
+function updateControls() {
+  const isYear=$('scope').value==='year';
+  $('year').hidden=!isYear;$('yearLabel').hidden=!isYear;
+  if(currentResult && $('status').className.indexOf('error')===-1){
+    const selected=labelScope($('scope').value,$('year').value);
+    const showing=labelScope(currentResult.scope,currentResult.value);
+    if(selected!==showing)$('status').textContent='表示中：'+showing+'（選択条件「'+selected+'」は未反映。集計するを押してください）';
+  }
+}
+function drawRunRateRank(data){
+  const root=$('runRateRank');root.replaceChildren();
+  const heading=document.createElement('h3');heading.textContent='得点率ランキング TOP3';root.append(heading);
+  const note=document.createElement('p');note.className='muted';note.textContent=data.runRateUnavailable?'得点率データを取得できません。既存成績はそのまま表示しています。':'出塁10回以上・要確認の打席がある選手は対象外。同率は同順位。';root.append(note);
+  const groups=NozawaRunRate.rank(data.players);
+  if(!groups.length){const p=document.createElement('p');p.className='muted';p.textContent='該当者なし';root.append(p);return;}
+  for(const g of groups){const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:8px;align-items:center;padding:10px;border:1px solid #dce5df;border-radius:8px;margin:6px 0;background:'+(g.rank===1?'#fff7de':'#f7f9fb');const a=document.createElement('strong');a.textContent=g.rank+'位';const names=document.createElement('span');names.style.textAlign='center';g.players.forEach((p,i)=>{if(i)names.append('・');const link=document.createElement('a');link.href='player.html?id='+encodeURIComponent(p.id);link.className='player-link';link.textContent=p.name;names.append(link);});const val=document.createElement('strong');val.style.textAlign='right';val.textContent=NozawaRunRate.format(g.value);row.append(a,names,val);root.append(row);}
+}
+function render(data,scope,value) {
+  latestPlayers=data.players;currentResult={scope,value};
+  refreshYearOptions(data.years);
+  drawTable('bat',battingCols);drawTable('pit',pitchingCols);drawRunRateRank(data);
+  const unresolved=data.players.reduce((sum,p)=>sum+(Number(p.unresolved)||0),0);
+  $('status').textContent='表示中：'+labelScope(scope,value)+' / 対象試合 '+data.gameCount+'件 / 選手 '+data.players.length+'人'+
+    (unresolved>0?' / 未確定打席 '+unresolved+'件（集計除外）':'');
+  $('status').className='muted';
+}
+async function load() {
+  const serial=++loadSerial,scope=$('scope').value,value=scope==='year'?$('year').value:'';
+  if(scope==='year' && !value) {
+    $('status').textContent='年度データの取得後に年度を選択してください';return;
+  }
+  $('status').textContent='集計中……';$('status').className='muted';
+  try {
+    const data=await NozawaRunRate.safe(await request(scope,value),scope,value);
+    if(serial!==loadSerial)return;
+    render(data,scope,value);
+  } catch(err) {
+    if(serial!==loadSerial)return;
+    const info=currentResult?'（前回の '+labelScope(currentResult.scope,currentResult.value)+' の成績を表示中）':'';
+    $('status').textContent='成績を取得できません: '+err.message+info;
+    $('status').className='muted error';console.error(err);
+  }
+}
+$('scope').addEventListener('change',updateControls);
+$('year').addEventListener('change',updateControls);
+$('reload').addEventListener('click',load);
+load();
+
+</script></body></html>

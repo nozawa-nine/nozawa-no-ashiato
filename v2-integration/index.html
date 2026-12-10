@@ -330,9 +330,9 @@
       .game-video-thumb { flex:none; width:min(100%,112px); }
     }
   </style>
-<style>.v2nav{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0}.v2nav a{color:#19527c;font-weight:600}.v2tag{background:#e7effa;color:#23466d;padding:10px 14px;border-radius:7px;font-size:13px} @media print{.v2nav,.v2tag{display:none!important}}</style></head>
+<style>.v2nav{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0}.v2nav a{color:#19527c;font-weight:600}.v2tag{background:#e7effa;color:#23466d;padding:10px 14px;border-radius:7px;font-size:13px} @media print{.v2nav,.v2tag{display:none!important}}</style><link rel="stylesheet" href="site-theme.css?v=29o"></head>
 
-<body>
+<body class="nz-index">
 <div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 
 <header>
@@ -356,9 +356,9 @@
 </header>
 
 <main>
-  <nav class="test-links" aria-label="サイト内ナビゲーション"><a href="stats.html">個人成績を見る</a><a href="stats.html#ranksection">年度別タイトル・歴代記録を見る</a><a href="opponents.html">対戦相手別戦績を見る</a><a href="../index.html">現行サイトへ戻る</a></nav>
+  <nav class="nz-nav no-print" aria-label="サイト内ナビゲーション"><a href="index.html" aria-current="page">試合一覧</a><a href="stats.html">個人成績</a><a href="player.html">選手別成績</a><a href="trends.html">成績推移</a><a href="stats.html#ranksection">タイトル・歴代記録</a><a href="opponents.html">対戦相手別戦績</a><a href="../index.html" class="nz-return">現行サイトへ戻る</a></nav>
 
-  <p class="v2tag">Ver.2.9i テスト版：試合情報は維持し、個人成績は新方式で記録した試合のみ集計します。未記録の試合は詳細記録なしと表示します。</p><div class="section-heading">
+  <p class="v2tag">Ver.2.9o テスト版：試合情報は維持し、個人成績は新方式で記録した試合のみ集計します。未記録の試合は詳細記録なしと表示します。</p><div class="section-heading">
     <h2>試合記録</h2>
   </div>
 
@@ -392,7 +392,7 @@ async function loadGames() {
 
     const site = await V2Site.load();
     const response = new Response(JSON.stringify(site.games));
-    document.getElementById("staticInfo").textContent="Ver.2.9f｜全 "+site.games.length+"試合／再記録済み "+site.imported.size+"試合／未記録 "+(site.games.length-site.imported.size)+"試合";
+    document.getElementById("staticInfo").textContent="Ver.2.9o｜全 "+site.games.length+"試合／再記録済み "+site.imported.size+"試合／未記録 "+(site.games.length-site.imported.size)+"試合";
 
 
     if (!response.ok) {

@@ -286,6 +286,17 @@
       "memo": "香取市野球大会(秋)　1回戦",
       "photo": "",
       "youtube": "https://youtu.be/qR_LWfVFfJo?si=0aAepQ0f_cUMAXkj"
+    },
+    {
+      "id": "G027",
+      "date": "2026-12-13",
+      "opponent": "RED FINGERS",
+      "scoreFor": 4,
+      "scoreAgainst": 3,
+      "venue": "佐原野球場",
+      "memo": "",
+      "photo": "",
+      "youtube": ""
     }
   ],
   "roster": [

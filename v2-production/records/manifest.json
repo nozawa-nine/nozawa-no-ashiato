@@ -1,1 +1,9 @@
-{"schema":1,"games":[]}
+{
+  "schema": 1,
+  "games": [
+    {
+      "id": "G027",
+      "revision": 1
+    }
+  ]
+}

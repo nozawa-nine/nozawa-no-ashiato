@@ -106,18 +106,23 @@ function drawComparison(host,site,games,scope){
  content.append(table(['項目',...n],vals.map(([k,fn,has])=>[k,...q.map((x,i)=>x&&has[i]?fn(x):'—')])),caption('対象 '+games.length+'試合／詳細公開 '+games.filter(g=>g.recorded).length+'試合。未記録は「—」。母数の違いに注意。'));};
  choices.forEach(c=>c.s.onchange=draw);draw();
 }
+// V2.2 is optional on the player page: original V2.1 direction view remains independent.
+function insights(){return typeof NZInsightsUI==='undefined'?null:NZInsightsUI.make({el,node,button,link,choice,notice,caption,empty,metrics,table,pct,f3,f1,href,clock})}
 async function main(){
  const site=await V2Site.load(),params=loc(),years=[...new Set(site.games.map(g=>year(g.date)))].sort().reverse(),yr=$('nxaYear'),out=$('nxaContent'),tab=$('nxaTabs'),status=$('nxaStatus');
  for(const [v,l] of [...years.map(y=>[y,y+'年']),['all','通算']])yr.append(new Option(l,v));
  const initial=years.includes(params.get('scope'))||params.get('scope')==='all'?params.get('scope'):years[0]||'all';yr.value=initial;
- const views=[['team','チーム分析'],['direction','打球方向'],['library','プレー検索'],['situations','状況別成績'],['compare','選手比較']];
- let mode=views.some(x=>x[0]===params.get('view'))?params.get('view'):'direction',side=['0','1','both'].includes(params.get('team'))?params.get('team'):'0',pid=params.get('playerId')?'0-'+params.get('playerId'):'';
+ const ix=insights();const views=[['team','チーム分析'],['direction','打球方向'],['library','プレー検索'],['situations','状況別成績'],['compare','選手比較'],...(ix?[['pitching','投手分析'],['games','試合展開'],['records','歴代記録']]:[])];
+ let mode=views.some(x=>x[0]===params.get('view'))?params.get('view'):(document.body.dataset.defaultMode||'direction'),side=['0','1','both'].includes(params.get('team'))?params.get('team'):'0',pid=params.get('playerId')?'0-'+params.get('playerId'):'';
  const all=aggregate(site.catalog,site.imported).selected,allRows=A.collect(all);
  function render(){
   const scope=yr.value,games=all.filter(g=>scope==='all'||year(g.date)===scope),ids=new Set(games.map(g=>g.id)),rows=allRows.filter(r=>ids.has(r.game));out.replaceChildren();
   status.textContent='対象 '+games.length+' 試合 ／ 詳細公開 '+games.filter(g=>g.recorded).length+' 試合　｜　公開打席明細 '+rows.length+'件';
   tab.replaceChildren(...views.map(([v,l])=>button(l,()=>{mode=v;render()},mode===v,'nxa-tab')));
-  if(mode==='team'){drawTeam(out,games,rows);return}
+  if(mode==='team'){drawTeam(out,games,rows);if(ix)ix.manager(out,games,scope,v=>{mode=v;render()});return}
+  if(ix&&mode==='pitching'){ix.pitch(out,games,site,pid);return}
+  if(ix&&mode==='games'){ix.gamesView(out,games);return}
+  if(ix&&mode==='records'){ix.recordView(out,games,all);return}
   if(mode==='compare'){drawComparison(out,site,games,scope);return}
   const tools=el('div','','nxa-tools'),content=el('div'),t=teamOptions(side),p=pidChoice(site,side,pid);tools.append(t.label,p.label);out.append(tools,content);
   let result=null,dir=null,linked=null,search=null;
@@ -153,6 +158,9 @@ async function game(){
  const site=await V2Site.load(),g=aggregate(site.catalog,site.imported).selected.find(g=>g.id===loc().get('gameId')),host=$('nxaGame');if(!host||!g?.recorded)return;
  const t=teamOptions('0'),out=el('div');host.replaceChildren(el('h2','安打の打球方向'),node('div','nxa-tools',t.label),out);
  const rows=A.collect([g]);const draw=()=>drawDirection(out,[g],rows,{team:t.s.value,compact:true});t.s.onchange=draw;draw();
+ const gameHost=$('nxaGameInsights'),ix=insights();
+ if(gameHost&&ix){gameHost.hidden=false;ix.match(gameHost,g,{replay:seq=>{if(typeof rpFrames==='undefined'||typeof rpShow!=='function')return;const i=rpFrames.findIndex(f=>f.seq===seq);if(i>=0){rpPause();rpShow(i);$('replaySection')?.scrollIntoView({block:'start'})}}})}
+
 }
 function start(){let fn=$('nxaMain')?main:$('nxaPlayer')?player:$('nxaGame')?game:null;if(fn)fn().catch(e=>{const host=$('nxaMain')?$('nxaStatus'):$('nxaPlayer')||$('nxaGame');if(host)host.textContent='分析の読み込みに失敗しました：'+e.message;console.error(e)});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

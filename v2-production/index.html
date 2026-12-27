@@ -330,7 +330,7 @@
       .game-video-thumb { flex:none; width:min(100%,112px); }
     }
   </style>
-<style>.v2nav{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0}.v2nav a{color:#19527c;font-weight:600}.v2tag{background:#e7effa;color:#23466d;padding:10px 14px;border-radius:7px;font-size:13px} @media print{.v2nav,.v2tag{display:none!important}}</style><link rel="stylesheet" href="site-theme.css?v=29p"></head>
+<style>.v2nav{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0}.v2nav a{color:#19527c;font-weight:600}.v2tag{background:#e7effa;color:#23466d;padding:10px 14px;border-radius:7px;font-size:13px} @media print{.v2nav,.v2tag{display:none!important}}</style><link rel="stylesheet" href="site-theme.css?v=29p"><link rel="stylesheet" href="field.css?v=07"><script defer src="field.js?v=07"></script></head>
 
 <body class="nz-index">
 <div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
@@ -358,7 +358,7 @@
 <main>
   <nav class="nz-nav no-print" aria-label="サイト内ナビゲーション"><a href="index.html" aria-current="page">試合一覧</a><a href="stats.html">個人成績</a><a href="player.html">選手別成績</a><a href="trends.html">成績推移</a><a href="stats.html#ranksection">タイトル・歴代記録</a><a href="opponents.html">対戦相手別戦績</a><a href="../index.html" class="nz-return">従来サイトへ戻る</a></nav>
 
-  <p class="v2tag">Ver.2.9p 本番準備版：試合情報は維持し、個人成績は新方式で記録した試合のみ集計します。未記録の試合は詳細記録なしと表示します。</p><div class="section-heading">
+  <div class="section-heading">
     <h2>試合記録</h2>
   </div>
 
@@ -391,22 +391,8 @@ async function loadGames() {
   try {
 
     const site = await V2Site.load();
-    const response = new Response(JSON.stringify(site.games));
-    document.getElementById("staticInfo").textContent="Ver.2.9p｜全 "+site.games.length+"試合／再記録済み "+site.imported.size+"試合／未記録 "+(site.games.length-site.imported.size)+"試合";
-
-
-    if (!response.ok) {
-
-      throw new Error(
-        "データ取得失敗"
-      );
-
-    }
-
-
-    const games =
-      await response.json();
-
+    const games = [...site.games];
+    document.getElementById("staticInfo").textContent="全 "+site.games.length+"試合／詳細あり "+site.imported.size+"試合／結果のみ "+(site.games.length-site.imported.size)+"試合";
     if (!Array.isArray(games)) throw new Error('試合APIの応答が配列ではありません');
     if (games.some(game => !/^G\d+$/.test(String(game.id || '')))) {
       throw new Error('試合IDが未設定または不正な試合があります');
@@ -610,7 +596,7 @@ async function loadGames() {
             <div class="stat">
 
               <span class="stat-label">
-                勝率
+                勝率（全試合）
               </span>
 
               <span class="stat-value">
@@ -883,23 +869,7 @@ function appendGameVideo(root, game) {
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.setAttribute('aria-label', String(game.opponent ?? '') + '戦の試合動画を見る（YouTube・新しいタブ）');
-  const thumb = document.createElement('span');
-  thumb.className = 'game-video-thumb';
-  thumb.setAttribute('aria-hidden','true');
-  const img = document.createElement('img');
-  img.alt = '';
-  img.width = 320; img.height = 180;
-  img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-  img.addEventListener('error', () => img.remove(), {once:true});
-  img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
-  const play = document.createElement('span');
-  play.className = 'game-video-play'; play.textContent = '▶';
-  thumb.append(img, play);
-  const label = document.createElement('span');
-  label.className = 'game-video-label';
-  label.textContent = '試合動画を見る';
-  const sub = document.createElement('small'); sub.textContent = 'YouTube';
-  label.append(sub); link.append(thumb,label); root.append(link);
+  link.textContent='▶ 動画';root.append(link);
 }
 
 /* 実行 */

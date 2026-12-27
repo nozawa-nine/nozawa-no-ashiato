@@ -68,6 +68,28 @@ function drawDirection(host,games,rows,{team='0',pid='',title='',showPlayer=true
  const reset=button('全方向を表示',()=>{current='__';sync('')});
  host.append(node('div','nxa-row',stat,reset),list);current='__';sync('');
 }
+// Keep the filter tied to game IDs; coverage and detail rows must use the same subset.
+function opponentKey(name){
+ const k=String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ja');
+ // Known spelling variants in the public ledger. Do not merge other names by similarity.
+ return !k?'__unnamed__':k==='red fingers'||k==='redfingers'?'named:redfingers':'named:'+k;
+}
+function opponentChoice(games,value=''){
+ const groups=new Map();
+ for(const g of games){
+  const k=opponentKey(g.opponent),name=k==='named:redfingers'?'RED FINGERS':String(g.opponent??'').trim()||'対戦相手未登録';
+  const v=groups.get(k)||{key:k,name,total:0,detail:0};
+  v.total++;if(g.recorded)v.detail++;groups.set(k,v);
+ }
+ const ordered=[...groups.values()].sort((a,b)=>Number(b.detail>0)-Number(a.detail>0)||a.name.localeCompare(b.name,'ja'));
+ const w=choice('対戦相手',[['','全対戦相手'],...ordered.map(o=>[o.key,o.name+'（詳細 '+o.detail+'/'+o.total+'試合）'])],value);
+ return {...w,name:()=>groups.get(w.s.value)?.name||''};
+}
+function directionSubset(games,rows,key){
+ if(!key)return {games,rows};
+ const selected=games.filter(g=>opponentKey(g.opponent)===key),ids=new Set(selected.map(g=>g.id));
+ return {games:selected,rows:rows.filter(r=>ids.has(r.game))};
+}
 function teamOptions(value='0'){return choice('チーム',[['0','野澤ナイン'],['1','対戦相手'],['both','両チーム']],value)}
 function rosterOpts(site){return [['','全選手'],...site.catalog.roster.map(p=>['0-'+p.id,(p.number==null?'':'#'+p.number+' ')+p.name])]}
 function pidChoice(site,team,value=''){const w=choice('選手',team==='0'?rosterOpts(site):[['','全選手']],value);w.s.disabled=team!=='0';return w;}
@@ -113,7 +135,7 @@ async function main(){
  for(const [v,l] of [...years.map(y=>[y,y+'年']),['all','通算']])yr.append(new Option(l,v));
  const initial=years.includes(params.get('scope'))||params.get('scope')==='all'?params.get('scope'):years[0]||'all';yr.value=initial;
  const ix=insights();const views=[['team','チーム分析'],['direction','打球方向'],['library','プレー検索'],['situations','状況別成績'],['compare','選手比較'],...(ix?[['pitching','投手分析'],['games','試合展開'],['records','歴代記録']]:[])];
- let mode=views.some(x=>x[0]===params.get('view'))?params.get('view'):(document.body.dataset.defaultMode||'direction'),side=['0','1','both'].includes(params.get('team'))?params.get('team'):'0',pid=params.get('playerId')?'0-'+params.get('playerId'):'';
+ let mode=views.some(x=>x[0]===params.get('view'))?params.get('view'):(document.body.dataset.defaultMode||'direction'),side=['0','1','both'].includes(params.get('team'))?params.get('team'):'0',pid=params.get('playerId')?'0-'+params.get('playerId'):'',opponent='';
  const all=aggregate(site.catalog,site.imported).selected,allRows=A.collect(all);
  function render(){
   const scope=yr.value,games=all.filter(g=>scope==='all'||year(g.date)===scope),ids=new Set(games.map(g=>g.id)),rows=allRows.filter(r=>ids.has(r.game));out.replaceChildren();
@@ -125,7 +147,8 @@ async function main(){
   if(ix&&mode==='records'){ix.recordView(out,games,all);return}
   if(mode==='compare'){drawComparison(out,site,games,scope);return}
   const tools=el('div','','nxa-tools'),content=el('div'),t=teamOptions(side),p=pidChoice(site,side,pid);tools.append(t.label,p.label);out.append(tools,content);
-  let result=null,dir=null,linked=null,search=null;
+  let result=null,dir=null,linked=null,search=null,opp=null;
+  if(mode==='direction'){opp=opponentChoice(games,opponent);tools.append(opp.label)}
   if(mode==='library'){
    result=choice('打席結果',[['all','全打席'],['hits','安打のみ'],...Object.entries(A.labels)],'all');
    dir=choice('安打方向',[['','指定なし'],...Object.entries(A.directionNames)],'');
@@ -135,7 +158,10 @@ async function main(){
   }
   function refresh(){
    content.replaceChildren();side=t.s.value;pid=p.s.value;
-   if(mode==='direction'){drawDirection(content,games,rows,{team:side,pid,title:'安打の打球方向'});return}
+   if(mode==='direction'){
+    opponent=opp.s.value;const chosen=directionSubset(games,rows,opponent);
+    drawDirection(content,chosen.games,chosen.rows,{team:side,pid,title:'安打の打球方向'+(opp.name()?'｜'+opp.name():'')});return
+   }
    if(mode==='situations'){drawSituations(content,rows,side,pid);return}
    const chosen=A.select(rows,{team:side,pid,result:result.s.value,linked:linked.checked,q:search.value});
    // Direction only applies to hits, not incidental direction on e.g. walks or strikeouts.
@@ -144,6 +170,7 @@ async function main(){
    const list=el('div');content.append(list);paged(list,filtered,30);
   }
   t.s.onchange=()=>{const c=pidChoice(site,t.s.value,'');p.s.replaceChildren(...c.s.options);p.s.value='';p.s.disabled=c.s.disabled;refresh()};p.s.onchange=refresh;
+  if(mode==='direction')opp.s.onchange=refresh;
   if(mode==='library'){for(const e of [result.s,dir.s,linked])e.onchange=refresh;search.oninput=refresh;}
   refresh();
  }
@@ -151,7 +178,14 @@ async function main(){
 }
 async function player(){
  const site=await V2Site.load();const player=$('player'),scope=$('scope'),host=$('nxaPlayer');if(!player||!scope||!host)return;
- const draw=()=>{if(!player.value||!scope.value)return;const games=aggregate(site.catalog,site.imported,scope.value).selected;drawDirection(host,games,A.collect(games),{team:'0',pid:'0-'+player.value,title:'安打の打球方向（選択年度）',showPlayer:false,compact:true})};
+ let opponent='';
+ const draw=()=>{
+  if(!player.value||!scope.value)return;
+  const games=aggregate(site.catalog,site.imported,scope.value).selected,rows=A.collect(games),o=opponentChoice(games,opponent),out=el('div'),heading=el('h2');
+  host.replaceChildren(heading,node('div','nxa-tools',o.label),out);
+  const refresh=()=>{heading.textContent='安打の打球方向（選択年度）'+(o.name()?'｜'+o.name():'');opponent=o.s.value;const chosen=directionSubset(games,rows,opponent);drawDirection(out,chosen.games,chosen.rows,{team:'0',pid:'0-'+player.value,showPlayer:false,compact:true})};
+  o.s.onchange=refresh;refresh();
+ };
  player.addEventListener('change',draw);scope.addEventListener('change',draw);draw();
 }
 async function game(){

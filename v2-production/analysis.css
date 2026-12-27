@@ -1,0 +1,53 @@
+/* Match the existing V2 design, compact and mobile responsive. */
+.nz-analysis main{max-width:1180px;margin:auto;padding:18px 16px 52px}
+.nz-analysis{margin:0;background:#f0f4f5;color:#20313e;font:14px/1.55 "Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+.nz-analysis *, .nx-analysis *{box-sizing:border-box}
+.nz-analysis h1{font-size:23px}.nx-analysis h2,.nz-analysis h2{font-size:17px;margin:0 0 10px}
+.nz-analysis section,.nx-analysis{background:#fff;border:1px solid #d8e2e6;border-radius:10px;margin:12px 0;padding:16px}
+.nz-analysis .nx-analysis{margin:0;border:0;padding:0}
+.nxa-tools{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.nxa-tools label{flex:0 1 auto;display:grid;gap:4px;color:#38525b;font-size:12px}
+.nxa-tools label.nxa-grow{flex:1 1 170px}
+.nxa-tools select,.nxa-tools input[type=search]{min-width:0;max-width:100%;width:100%;border:1px solid #b9cdd3;border-radius:6px;min-height:38px;padding:6px 9px;background:#fff;color:#183746;font:inherit}
+.nxa-tools .nxa-check{display:flex;gap:5px;align-items:center;padding:8px 2px;min-height:38px}
+.nxa-tab,.nxa-btn,.nxa-open{font:inherit;font-weight:650;background:#eaf1f2;color:#1c4951;border:1px solid transparent;border-radius:6px;padding:8px 12px;cursor:pointer;text-decoration:none}
+.nxa-tab[aria-pressed=true],.nxa-btn[aria-pressed=true]{background:#076857;color:#fff}
+.nxa-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 14px}
+.nxa-caption{font-size:12px;color:#53707a;margin:6px 0 12px}
+.nxa-note{font-size:12px;color:#725219;background:#fff9e8;border:1px solid #ebdfbf;border-radius:6px;padding:8px 10px;margin:9px 0}
+.nxa-status{font-size:12px;color:#52717e;margin:8px 0}
+.nxa-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:9px 0 13px}
+.nxa-metric{background:#eef5f4;border-radius:6px;padding:10px;min-width:0;color:#385d64;font-size:12px}
+.nxa-metric strong{display:block;font-size:23px;color:#124a49;font-variant-numeric:tabular-nums;line-height:1.3}
+.nxa-field-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:15px;align-items:center}
+.nxa-field{position:relative;aspect-ratio:1.35;min-height:190px;max-width:590px;margin:auto;width:100%;border-radius:10px;overflow:hidden;background:#e9f1eb}
+.nxa-field svg{position:absolute;width:100%;height:100%;inset:0}
+.nxa-zone{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid #bad3c9;color:#20514e;border-radius:8px;min-width:68px;text-align:center;padding:6px 8px;font:inherit;cursor:pointer;box-shadow:0 2px 5px #102c4020}
+.nxa-zone strong{font-size:24px;display:block;line-height:1.15;color:inherit}
+.nxa-zone[aria-pressed=true]{color:white;background:#076857;border-color:white}
+.nxa-zone[data-zone=L]{left:20%;top:43%}.nxa-zone[data-zone=C]{left:50%;top:21%}.nxa-zone[data-zone=R]{left:80%;top:43%}.nxa-zone[data-zone=I]{left:50%;top:65%}
+.nxa-breakdown{display:grid;gap:6px}
+.nxa-bar-row{display:grid;grid-template-columns:88px minmax(40px,1fr) 63px;gap:6px;align-items:center;min-height:34px}
+.nxa-bar-row button{min-height:31px;padding:4px;font-size:12px}
+.nxa-bar-track{height:15px;background:#e9efef;border-radius:4px;overflow:hidden}
+.nxa-bar-fill{height:100%;background:#168977;border-radius:4px;min-width:0}
+.nxa-count{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.nxa-scroll{overflow:auto;max-width:100%;overscroll-behavior-x:contain;margin-top:8px}
+.nxa-table{width:100%;border-collapse:collapse;font-size:13px;color:#223a44}
+.nxa-table th,.nxa-table td{border-bottom:1px solid #dce5e6;padding:8px 9px;text-align:left;white-space:nowrap}
+.nxa-table th{background:#eaf0f1;color:#193c46;font-weight:650}
+.nxa-table tbody tr:nth-child(even){background:#f6f8f8}
+.nxa-table a{color:#076857;text-decoration:underline;text-underline-offset:3px}
+.nxa-table .nxa-hit{font-weight:700;color:#a83b31}
+.nxa-table .nxa-video{display:inline-block;background:#e1f2ec;color:#146651;padding:4px 7px;border-radius:5px;font-weight:650;text-decoration:none}
+.nxa-pager{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+.nxa-pager button:disabled{opacity:.45;cursor:default}
+.nxa-inn{display:grid;grid-template-columns:44px minmax(80px,1fr) minmax(80px,1fr);align-items:center;gap:6px;margin:5px 0}
+.nxa-inn .nxa-run{display:grid;grid-template-columns:minmax(0,1fr) 56px;align-items:center;gap:5px;font-size:12px}
+.nxa-run .against{background:#b76d53}
+.nxa-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.nxa-empty{padding:17px;text-align:center;color:#5d7680;background:#f0f5f5;border-radius:6px;margin:8px 0}
+.nza-main-nav a.nxa-open{background:none;color:inherit}
+body[class^=nz-] [hidden]{display:none!important}
+@media(max-width:700px){.nz-analysis main{padding:10px 9px 42px}.nz-analysis section,.nx-analysis{padding:10px}.nxa-field-layout{grid-template-columns:1fr;gap:7px}.nxa-field{max-width:430px}.nxa-zone strong{font-size:20px}.nxa-tools label{flex:1 1 110px;min-width:0}.nxa-tab{flex:1 1 45%;padding:8px}.nxa-table th,.nxa-table td{padding:7px 6px;font-size:12px}.nxa-metric{padding:7px}.nxa-metric strong{font-size:20px}.club .nz-nav{grid-template-columns:repeat(4,1fr)!important}.club .nz-nav a{min-height:34px}.nxa-bar-row{grid-template-columns:90px minmax(40px,1fr) 66px}}
+@media print{.nxa-tabs,.nxa-pager,.nxa-tools{display:none!important}.nxa-field{max-width:360px}.nxa-field-layout{display:flex}.nxa-scroll{overflow:visible}}

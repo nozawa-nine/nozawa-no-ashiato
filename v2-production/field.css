@@ -156,3 +156,5 @@ body.nz-stats .sort7:focus-visible{outline-offset:-3px}
 #clipDialog #clipRows td:last-child{text-align:right}
 #clipDialog #clipRows td:only-child{grid-column:1/-1}
 }
+
+@media screen and (max-width:700px){.club .nz-nav{grid-template-columns:repeat(4,1fr)}.club .nz-nav a{min-height:34px}}

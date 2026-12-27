@@ -11,6 +11,7 @@ const old=nav.querySelector('.nz-return');old.textContent='旧サイト ↗';
 inner.append(logo,old);bar.append(inner,nav);body.prepend(bar);
 const links=[...nav.children];
 links.forEach((a,i)=>{a.setAttribute('aria-label',a.textContent);a.textContent=['試合一覧','個人成績','選手別','成績推移','タイトル','対戦別'][i]});
+const analytics=el('a','分析');analytics.href='analysis.html';if(body.matches('.nz-analysis'))analytics.setAttribute('aria-current','page');nav.append(analytics);
 if($('ranksection')){
  const active=()=>links.forEach((a,i)=>{if(i===(location.hash==='#ranksection'?4:1))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  active();window.addEventListener('hashchange',active);
@@ -73,7 +74,7 @@ if(body.matches('.nz-stats,.nz-player')){
  }
 }
 if($('ranksection')||body.matches('.nz-player')){
- const jumps=el('div','','jump6 no-print');if($('plate7')){const a=el('a','打席動画 ↓');a.href='#plate7';jumps.append(a)}
+ const jumps=el('div','','jump6 no-print');if($('nxaPlayer')){const a=el('a','打球方向 ↓');a.href='#nxaPlayer';jumps.append(a)}if($('plate7')){const a=el('a','打席動画 ↓');a.href='#plate7';jumps.append(a)}
  for(const [id,label] of [['bat','打撃'],['pit','投手'],[$('ranksection')?'ranksection':'games',$('ranksection')?'タイトル':'試合別']]){
   const section=$(id).closest('section');if(!section.id)section.id='jump-'+id;
   const a=el('a',label+' ↓');a.href='#'+section.id;jumps.append(a);

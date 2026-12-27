@@ -51,3 +51,21 @@
 body[class^=nz-] [hidden]{display:none!important}
 @media(max-width:700px){.nz-analysis main{padding:10px 9px 42px}.nz-analysis section,.nx-analysis{padding:10px}.nxa-field-layout{grid-template-columns:1fr;gap:7px}.nxa-field{max-width:430px}.nxa-zone strong{font-size:20px}.nxa-tools label{flex:1 1 110px;min-width:0}.nxa-tab{flex:1 1 45%;padding:8px}.nxa-table th,.nxa-table td{padding:7px 6px;font-size:12px}.nxa-metric{padding:7px}.nxa-metric strong{font-size:20px}.club .nz-nav{grid-template-columns:repeat(4,1fr)!important}.club .nz-nav a{min-height:34px}.nxa-bar-row{grid-template-columns:90px minmax(40px,1fr) 66px}}
 @media print{.nxa-tabs,.nxa-pager,.nxa-tools{display:none!important}.nxa-field{max-width:360px}.nxa-field-layout{display:flex}.nxa-scroll{overflow:visible}}
+
+/* V2.2: compact analytics, no added fields on the input side. */
+.nxi-details{border:1px solid #d8e2e6;border-radius:7px;margin:8px 0;padding:9px 11px;background:#f8fbfb}
+.nxi-details summary{cursor:pointer;font-weight:700;color:#155b53}
+.nxi-details[open] summary{margin-bottom:8px}
+.nxi-pitch-bar{display:grid;grid-template-columns:42px minmax(70px,1fr) 58px minmax(70px,100px);gap:6px;align-items:center;margin:7px 0}
+.nxi-pitch-bar .nxa-caption{margin:0}
+.nxi-final{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;background:#edf5f3;padding:12px;border-radius:8px;gap:10px;font-weight:650;color:#134540}
+.nxi-final strong{font-size:25px;font-variant-numeric:tabular-nums}
+.nxi-chart-scroll{overflow:auto;margin-top:4px;max-width:100%;overscroll-behavior-x:contain}
+.nxi-score-chart{display:block;width:100%;max-height:270px}
+.nxi-legend{display:flex;flex-wrap:wrap;gap:16px;margin:9px 0;font-size:12px;font-weight:650}
+.nxi-home{color:#087c65}.nxi-away{color:#a65d40}
+.nxi-actions{display:flex;align-items:center;gap:7px}.nxi-actions .nxa-btn{font-size:12px;padding:5px 8px}
+.nxi-actions .nxa-caption{margin:0}
+.nz-analysis .nxa-stats .nxa-metric strong{overflow-wrap:anywhere}
+@media(max-width:700px){.nxi-pitch-bar{grid-template-columns:36px minmax(45px,1fr) 42px 72px;font-size:12px}.nxi-final{font-size:12px;gap:5px;padding:9px}.nxi-final strong{font-size:21px}.nxi-actions .nxa-btn{min-height:32px}#nxaTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{#nxaGameInsights{display:none!important}}

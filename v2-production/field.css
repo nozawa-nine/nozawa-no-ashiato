@@ -1,0 +1,158 @@
+@media screen{
+body[class^=nz-]{margin:0;background:#f0f4f5;color:#162f3c;font:14px/1.55 "Noto Sans JP","Yu Gothic",system-ui,sans-serif;--nz-accent:#006858;--nz-dark:#102c40;--nz-line:#d8e2e6;font-variant-numeric:tabular-nums}
+.club,.club *,.search6 *{box-sizing:border-box}
+.club{background:#102c40;color:white;border-bottom:3px solid #47c8ac}
+.club>div,.club .nz-nav{max-width:1180px;margin:auto;display:flex;align-items:center;background:none;box-shadow:none;border:none;border-radius:0;padding:0 16px;gap:5px}
+.club>div{justify-content:space-between;padding-block:13px}
+.club a{text-decoration:none;color:white}
+.club .logo{display:flex;gap:12px;align-items:center;font-weight:850;font-size:22px;letter-spacing:.07em}
+.club .logo:before{content:"";display:block;width:24px;height:24px;transform:rotate(45deg);background:radial-gradient(circle,#ffda77 0 3px,transparent 3.5px);border:2px solid #61d9bd;border-radius:3px;margin:0 5px;box-shadow:inset 0 0 0 3px #102c40,inset 0 0 0 4px #61d9bd}
+.club .logo small{font-size:10px;color:#92c3ce;letter-spacing:.2em}
+.club .nz-return{font-size:12px;color:#c2d5de;padding:6px 0}
+.club .nz-nav a{color:#d7e6eb;border-radius:5px 5px 0 0;min-height:40px;padding:6px 14px;font-weight:650}
+.club .nz-nav a[aria-current],.club .nz-nav a:hover{color:#fff;background:#235366}
+body[class^=nz-] main{width:100%;max-width:1180px;padding:18px 16px 60px;box-sizing:border-box;margin:auto}
+body.nz-index main{max-width:1000px}
+body.nz-index>header,body.nz-opponents>header p,.nz-game main>header,.nz-index .section-heading,.nz-index .game-video-none,.nz-index .match>.team:first-child,.nz-index .game-video-thumb{display:none}
+body.nz-opponents>header{padding:15px 16px 0;max-width:1180px;margin:auto;text-align:left;background:none;color:inherit}
+body.nz-opponents>header h1,body main>h1{font-size:21px;margin:0 0 8px}
+body #staticInfo{background:#e1ebee!important;color:#36525f!important;font-size:12px!important;padding:6px 12px!important;text-align:center}
+body p.tag,body p.v2tag,body #status{display:inline-block;background:none;border:0;font-size:12px;color:#415f70;margin:2px 12px 4px 0;padding:0}
+body section:not(#opponents){padding:15px;margin:12px 0;border-radius:10px;scroll-margin-top:60px}
+body section h2{margin:0 0 9px;font-size:17px}
+body .notice,body p.muted,body .warning,body .muted{font-size:12px;line-height:1.55;margin-block:6px}
+body .cards{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+body .cards>div{flex:1 1 88px;padding:7px 10px;font-size:12px;border-radius:6px;background:#eef5f5}
+body .cards>div strong,body .cards>div b{font-size:19px;color:#125e56}
+body .scroll{overscroll-behavior-x:contain}
+body :is(#bat,#pit,#games,#rows) :is(td,th){padding:8px 10px;white-space:nowrap}
+:is(.nz-stats,.nz-player,.nz-trends) .scroll table{border-collapse:separate;border-spacing:0}
+:is(.nz-stats,.nz-player,.nz-trends) .scroll tr>:first-child{position:sticky;left:0;background:#edf3f5;z-index:1;box-shadow:1px 0 #c7d7dc}
+:is(.nz-stats,.nz-player) .skip6{display:none}
+.metrics6,.jump6,.search6{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0}
+.metrics6 button,.jump6 a,button.clear6,.search6 button{font-size:13px;min-height:36px;padding:6px 12px;background:#edf3f5;border:1px solid transparent;color:#23495a;border-radius:6px;cursor:pointer;font-weight:650;text-decoration:none}
+.metrics6 button[aria-pressed=true],.jump6 a:hover,.search6 button:hover{background:#076857;color:white}
+button.top6{position:fixed;bottom:15px;right:13px;z-index:20;width:42px;height:42px;box-shadow:0 2px 10px #102c4025;background:#102c40;color:white;border-radius:50%;border:none;cursor:pointer;font-size:20px}
+.search6{gap:8px;margin:0 0 12px}
+.search6 input,.search6 select{border:1px solid #b8cdd4;padding:6px 10px;min-width:0}
+.search6 input{flex:1}
+.search6 output{min-width:88px;text-align:center;font-weight:700;color:#426173}
+.empty6{padding:20px;text-align:center}
+body.nz-index .section{padding:0!important;margin:0 0 20px;overflow:hidden}
+.nz-index .section .season-title{margin:0;background:#183d50;color:white;text-align:left;font-size:16px;padding:8px 16px}
+.nz-index .section .stats{display:grid;grid-template-columns:.8fr 1.7fr 1fr 1fr 1fr;gap:1px;background:#dce9e9;margin:0}
+.nz-index .section .stat{padding:8px 0;border-radius:0;box-shadow:none;background:#ecf5f3;min-width:0;text-align:center}
+.nz-index .stat .stat-value,.nz-index .stat .stat-label{display:block;font-size:16px;margin:0;line-height:1.6;color:#154c4a}
+.nz-index .stat .stat-label{font-size:11px;color:#456369}
+.nz-index .section .game{display:flex;align-items:center;gap:8px;padding:0 14px 0 0;margin:0;border-width:0 0 1px 4px;border-radius:0;box-shadow:none;transition:background .15s;min-height:62px}
+.nz-index .section .game:hover{transform:none;background:#f0f7f6}
+.nz-index .game .game-main-link,.nz-index .game .game-top,.nz-index .game .match,.nz-index .game .game-actions{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:0;margin:0;padding:0;border:0;flex-direction:row}
+.nz-index .game .game-main-link{flex:1;padding:12px 16px}
+.nz-index .game .game-top{flex:none}
+.nz-index .game .date{width:75px;font-size:14px;white-space:nowrap;color:#365462}
+.nz-index .game .result-badge{font-size:13px;padding:4px 8px;border-radius:5px}
+.nz-index .game .score{flex:none;font-size:20px;font-weight:800;min-width:100px;text-align:center;letter-spacing:0;color:#162e40}
+.nz-index .game .vs{font-size:15px;color:#7b929f;margin:0 2px}
+.nz-index .game .team{font-size:15px;font-weight:700;overflow-wrap:anywhere;text-align:left;line-height:1.4}
+.nz-index .game .game-actions{flex:none;gap:6px;flex-direction:row-reverse}
+.nz-index .game .game-actions a{width:auto;min-width:0;padding:8px 10px;border:0;background:#eff3f5;color:#506570;font-size:12px;margin:0;line-height:1.4;display:block;border-radius:6px}
+.nz-index .game.recorded .game-detail-link{background:#076857;color:white}
+.nz-index .game .game-actions .game-video-link{background:#fff1ef;color:#a12f2b}
+.nz-index #content [hidden]{display:none!important}
+body.nz-game main>section.no-print:first-of-type{padding:0;background:none;box-shadow:none;border:0;display:flex;flex-wrap:wrap;gap:5px 14px;font-size:12px;margin:0 0 8px}
+.nz-game #notice,.nz-game #matchMeta p{margin:0}
+.nz-game .public-score{padding:12px;background:#113446}
+.nz-game #compactSection .toolbar{margin:0}.nz-game #compactSection .metrics6{margin:3px 0 8px}
+.nz-game #compactSection label[hidden]{display:none}
+.nz-game #compactBook .cell-event.pa-watch{display:inline-block;min-width:36px}
+.nz-opponents .clear6{float:right;margin-bottom:6px}
+.nz-opponents #opponents{clear:both}
+@media(max-width:700px){
+.club>div{padding:10px 12px}.club .logo{font-size:18px;gap:7px}.club .logo:before{width:19px;height:19px}.club .logo small{font-size:8px}
+.club .nz-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:0 3px}
+.club .nz-nav a{font-size:clamp(10px,3vw,13px);padding:6px 0;min-height:38px}
+body[class^=nz-] main{padding:10px 9px 44px}
+body section:not(#opponents){padding:11px;margin:9px 0}
+body main>h1,body.nz-opponents>header h1{font-size:18px}
+.search6{gap:5px}.search6 input{flex:1 1 100%}.search6 select{flex:1;max-width:32%;font-size:13px;padding:4px}.search6 output{font-size:12px;min-width:65px}
+.nz-index .stat .stat-value{font-size:clamp(11px,3.4vw,15px)}.nz-index .stat .stat-label{font-size:10px}
+.nz-index .section .game{padding-right:6px;gap:3px;min-height:65px}
+.nz-index .game .game-main-link{padding:9px 4px 9px 8px;gap:8px}
+.nz-index .game .game-top{display:grid;gap:4px;justify-items:center}
+.nz-index .game .date{width:auto;font-size:11px}
+.nz-index .game .result-badge{padding:1px 8px;font-size:11px}
+.nz-index .game .match{display:grid;gap:2px;grid-template-columns:1fr}
+.nz-index .game .score{min-width:0;font-size:17px;text-align:left;line-height:1.25}
+.nz-index .game .team{font-size:12px}
+.nz-index .game .game-actions{flex-direction:column;gap:3px}
+.nz-index .game .game-actions a{font-size:11px;padding:6px 8px;text-align:center;min-width:70px}
+body .cards>div{padding:6px;flex-basis:42%}
+body .metrics6 button{padding:6px 9px;font-size:12px}
+body.nz-player .row{display:grid;grid-template-columns:auto 1fr;gap:4px}
+body.nz-trends .controls,body.nz-opponents .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.nz-opponents .filters>:first-child{grid-column:1/-1}
+body .scroll :is(th,td){padding:7px;font-size:12px}
+}
+}
+@media print{.club,.no-print,.top6,.metrics6,.jump6,.clear6{display:none!important}}
+@media screen{
+#ranksection .rankOff6{display:none}
+body.nz-trends #chart:not(:has(svg)){padding:18px;line-height:1.7;text-align:center;color:#536675;background:#f4f8f9;font-size:13px}
+.nz-opponents #opponents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));align-items:start;gap:10px}
+.nz-opponents article.card{margin:0;padding:12px;min-width:0}
+.nz-opponents article .opponent-title{margin-bottom:7px}
+.nz-opponents article .details{margin-top:7px;padding-top:6px}
+.nz-opponents .summary .metric .num{font-size:clamp(16px,4.2vw,22px)}
+.nz-opponents .notice summary{font-weight:bold;cursor:pointer}
+.nz-opponents .stats-grid .stat{padding:5px 2px}
+.nz-opponents .stats-grid .stat strong{font-size:16px}
+@media(max-width:700px){
+.nz-game #nxJump{display:grid;grid-template-columns:repeat(4,1fr);padding:4px}
+.nz-game #nxJump button{padding:3px 2px;min-height:32px;font-size:11px}
+.nz-index .stat .stat-label{font-size:clamp(8px,2.2vw,11px)}
+.nz-opponents .summary .metric{padding:8px 3px}
+.nz-opponents #opponents .stats-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.nz-opponents #opponents .stat span{font-size:10px}
+.nz-opponents #opponents .stat strong{font-size:13px}
+.nz-player .cards>div{flex-basis:27%}
+}
+}
+@media screen{
+body.nz-stats table th:has(.sort7){padding:0!important;white-space:nowrap}
+body.nz-stats table th .sort7{border:0;background:none;border-radius:0;min-height:40px;padding:7px 9px;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+body.nz-stats .sort7:after{content:' ↕';color:#60808b;font-size:11px}
+body.nz-stats th[aria-sort]{background:#096857!important;color:white}
+body.nz-stats [aria-sort=descending] .sort7:after{content:' ↓';color:white}
+body.nz-stats [aria-sort=ascending] .sort7:after{content:' ↑';color:white}
+body.nz-stats .sort7:focus-visible{outline-offset:-3px}
+.watch7{display:inline-block;padding:6px 10px;background:#096857;color:white!important;font-weight:700;border-radius:6px;text-decoration:none;white-space:nowrap}
+#plate7 .row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#plate7 h2{margin:0}#paCount{font-size:13px;color:#166254}
+#plate7 td{white-space:nowrap}#plate7 .hit7{font-weight:bold;color:#ae2929}
+#plate7 .scroll{max-height:460px}
+#plate7 thead th{position:sticky;top:0;z-index:2}
+#plate7 td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:100px}
+@media(max-width:640px){
+#plate7 table,#plate7 tbody{display:block;white-space:normal;min-width:0;width:100%}
+#plate7 thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#plate7 tr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-top:1px solid #d9e3e8;padding:6px 0}
+#plate7 tr td{padding:4px 5px;font-size:12px;border:none;position:static;box-shadow:none;white-space:normal;text-align:left}
+#plate7 tr td:first-child{grid-column:1/-1;background:transparent;font-weight:650}
+#plate7 tr td:last-child{text-align:right}
+#clipDialog{max-width:96vw;box-sizing:border-box;padding:10px}
+#clipDialog .scroll tr>:first-child{position:static}
+#clipDialog table{min-width:0;width:100%;white-space:normal}
+#clipDialog tr>:is(th,td){font-size:11px;padding:6px 3px;white-space:normal}
+#clipDialog .watch7{font-size:11px;padding:6px}
+}
+}
+@media screen and (max-width:640px){
+#clipDialog #clipSummary{font-size:12px}
+#clipDialog thead{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#clipDialog table,#clipDialog tbody{display:block;min-width:0}
+#clipDialog #clipRows tr{display:grid;grid-template-columns:auto 1fr auto;gap:3px 6px;align-items:center;border-top:1px solid #c9dadc;padding:7px 0}
+#clipDialog #clipRows td{font-size:12px;box-shadow:none;position:static;border:0;background:transparent;padding:2px;text-align:left}
+#clipDialog #clipRows td:nth-child(2){grid-column:2/-1;font-weight:bold}
+#clipDialog #clipRows td:last-child{text-align:right}
+#clipDialog #clipRows td:only-child{grid-column:1/-1}
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>得点・失点パターン｜野澤の足跡</title>
+<link rel="stylesheet" href="matchup.css?v=271"><link rel="stylesheet" href="innings.css?v=29"></head>
+<body class="nz-innings">
+<header class="club"><div class="brand-row"><a class="brand" href="index.html"><span class="diamond"></span>野澤の足跡 <small>NOZAWA NINE</small></a><a href="analysis.html">分析へ戻る</a></div>
+<nav aria-label="サイト内ナビゲーション"><a href="index.html">試合一覧</a><a href="stats.html">個人成績</a><a href="player.html">選手別</a><a href="trends.html">成績推移</a><a href="opponents.html">対戦別</a><a href="analysis.html">分析</a><a href="matchup.html">相手カルテ</a><a aria-current="page" href="innings.html">得点・失点</a></nav></header>
+<main><h1>得点・失点パターン</h1><p class="subtle">先頭打席と四死球から、得点につながったイニングを振り返る。</p>
+<p id="preview" class="note" hidden>V2.9 監修用｜公開データの控えを使用。試合記録・入力・本番環境は変更しません。</p>
+<p id="status" role="status">公開データを読み込み中…</p>
+<div id="content" hidden>
+<section class="filters innings-filters"><label>年度<select id="scope"></select></label><label>対戦相手<select id="opponent"></select></label>
+<div class="side-switch" role="group" aria-label="攻守切り替え"><button id="attack" type="button" aria-pressed="true">攻撃・得点</button><button id="defense" type="button" aria-pressed="false">守備・失点</button></div></section>
+<section class="score-panel"><h2 id="headline"></h2><div class="summary innings-kpis" id="kpis"></div><p id="coverage" class="note"></p></section>
+<div id="comparisons" class="comparisons">
+<section><h2>先頭打席の状態別</h2><p class="subtle">最初の打席が終わった直後の走者・アウト状況で比較</p><div id="lead"></div></section>
+<section><h2>四死球の有無別</h2><p class="subtle">半回全体で四球・死球が1件以上あるか</p><div id="free"></div></section></div>
+<section><h2>先頭打席の結果別</h2><div id="result" class="table-scroll"></div></section>
+<section><div class="section-heading"><h2>イニング別明細</h2><label>表示<select id="detailFilter"><option value="all">すべて</option><option value="scored">得点・失点あり</option><option value="reached">先頭出塁・生還</option><option value="out">無走者1アウト</option><option value="free">四死球あり</option><option value="none">四死球なし</option></select></label></div><p class="subtle">試合名から試合詳細へ。映像が公開されている場合、先頭打席の結果から動画に移動できます。</p><div id="details" class="table-scroll"></div></section>
+<details id="excluded" class="exclusions" hidden><summary id="excludedTitle"></summary><div id="excludedRows" class="table-scroll"></div></details>
+<details class="exclusions"><summary>集計方法</summary><p>表・裏をそれぞれ1半回として数え、開始から終了までのプレー順序・打席結果と確定得点を確認できる半回のみ集計します。試合終了による打ち切りは含め、明細に記号を付けます。未実施の半回やスコアのみの記録は含めません。</p><p>「先頭出塁・生還」は先頭打席終了直後に無死で打者が塁上にいる、または打者が生還した場合。「無走者1アウト」は直後に走者がいない1アウトの状態です。出塁後に同じプレーでアウトになった場合も後者に含まれます。通常の出塁率とは異なります。</p><p>得点（失点）発生率＝1点以上入った半回÷集計半回数。平均＝合計得点（失点）÷集計半回数。対象0件の率は「—」。集計値は因果関係を示すものではありません。</p></details>
+</div></main>
+<script src="merge.js"></script><script src="site-data.js"></script><script src="matchup-core.js?v=271"></script><script src="analysis-core.js"></script><script src="innings-core.js?v=29"></script><script src="innings-ui.js?v=29"></script></body></html>

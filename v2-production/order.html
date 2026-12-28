@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>オーダー検討｜野澤の足跡</title>
+<link rel="stylesheet" href="matchup.css?v=271"><link rel="stylesheet" href="order.css?v=281"><link rel="stylesheet" href="member-sheet.css?v=281"><style id="paperStyle"></style></head>
+<body class="nz-order">
+<header class="club"><div class="brand-row"><a class="brand" href="index.html"><span class="diamond"></span>野澤の足跡 <small>NOZAWA NINE</small></a><a href="matchup.html">相手カルテ ↗</a></div>
+<nav aria-label="サイト内ナビゲーション"><a href="index.html">試合一覧</a><a href="stats.html">個人成績</a><a href="player.html">選手別</a><a href="trends.html">成績推移</a><a href="stats.html#ranksection">タイトル</a><a href="opponents.html">対戦別</a><a href="analysis.html">分析</a><a href="matchup.html">相手カルテ</a></nav></header>
+<main>
+<h1>オーダー検討</h1>
+<p class="subtle">公開成績を参考に先発を編成する、端末内の作業ボードです。試合記録には反映されません。</p>
+<p id="preview" class="note" hidden>V2.8 監修用｜公開データの控えで動作。本番への接続・保存はありません。</p>
+<p id="status" role="status">公開データを読み込み中…</p>
+<div id="content" hidden>
+<section class="order-filters"><div><label for="scope">参考成績の年度</label><select id="scope"></select></div><div><label for="opponent">対戦相手で絞り込む</label><select id="opponent"></select></div><div><label for="mode">起用方式</label><select id="mode"><option value="normal">通常 9人</option><option value="dh">DH制（9打者＋投手）</option></select></div><p class="note" id="coverage"></p></section>
+<div class="board-grid">
+<section class="order-panel"><div class="section-title"><h2>先発オーダー</h2><span class="completion" id="completion"></span></div>
+<p class="subtle">選手と守備位置を選択。起用方式を変更すると守備位置のみ初期配置に戻ります（DH専任投手は解除）。</p>
+<div id="slots"></div><div id="pitcherRow" hidden></div>
+<p id="validation" role="status" class="validation"></p>
+<div class="commands"><button id="save" type="button">端末に下書き保存</button><button id="load" type="button">下書き読込</button><button id="reset" type="button">新規作成</button></div>
+<div class="commands export"><button id="print" type="button" class="primary">A4印刷</button><button id="copy" type="button" class="primary">オーダーをコピー</button></div>
+<p class="subtle" id="message" role="status"></p><textarea id="copyText" aria-label="コピー用オーダー" readonly hidden></textarea>
+</section>
+<div class="side">
+<section><h2>守備配置</h2><div class="field-plan" id="field"></div><p class="subtle">重複した守備位置は要確認と表示します。</p></section>
+<section><h2>未選択選手 <span id="benchCount" class="subtle"></span></h2><p class="subtle">名簿から先発を除いた候補です。出欠は未確認。</p><div class="bench" id="bench"></div></section>
+</div></div>
+<section id="memberPanel"><div class="section-title"><h2>試合提出用メンバー表</h2><span class="subtle">A5横・2面（同じ内容）</span></div>
+<p class="subtle">先発オーダーから氏名・背番号・守備位置を自動転記します。以下は印刷用の任意項目で、試合記録には保存されません。</p>
+<div class="member-inputs">
+<label>日付 <input id="memberDate" type="date"></label><label>球場 <input id="memberVenue" type="text" maxlength="40" placeholder="任意"></label>
+<label>チーム名 <input id="memberTeam" type="text" maxlength="40" value="野澤ナイン"></label><label>監督名 <input id="memberManager" type="text" maxlength="40" placeholder="任意"></label>
+<label>対戦相手 <input id="memberOpponent" type="text" maxlength="40" placeholder="任意"></label><label>先攻・後攻 <select id="memberLabel"><option value="">未定</option><option value="先攻">先攻</option><option value="後攻">後攻</option></select></label>
+</div>
+<div class="section-title member-bench-title"><h3>控え選手 <span class="subtle" id="memberBenchCount"></span></h3><div class="commands"><button id="memberAll" type="button">全選択</button><button id="memberNone" type="button">全解除</button></div></div>
+<p class="subtle">実際にベンチ入りする選手だけチェックしてください（最大15人）。先発に選んだ選手は控え欄から外れます。</p><div id="memberBench" class="member-bench"></div>
+<div class="commands export"><button id="memberPreview" type="button">メンバー表プレビュー</button><button id="memberPrint" class="primary" type="button">メンバー表印刷（A5横・2面）</button></div>
+<p id="memberStatus" class="subtle" role="status"></p>
+<details id="memberPreviewPanel" hidden><summary>印刷プレビュー（A5横）</summary><div class="member-scroll"><article id="memberPreviewSheet" class="member-sheet"></article></div></details>
+</section>
+<section><div class="section-title"><h2>起用の参考成績</h2><label class="compact">表示 <select id="view"><option value="bat">打撃・走塁</option><option value="pit">投手</option></select></label></div><p class="subtle">列名で並べ替え。未記録・算出不能は「—」、※は部分記録の確認分。少数の試合から起用を自動決定しません。</p><div id="reference" class="table-scroll"></div></section>
+</div>
+</main>
+<article id="printSheet" hidden></article><article id="memberPrintSheet" class="member-sheet" hidden></article>
+<script src="merge.js"></script><script src="site-data.js"></script><script src="matchup-core.js?v=271"></script><script src="order-core.js?v=28"></script><script src="member-sheet.js?v=281"></script><script src="order-ui.js?v=281"></script>
+</body></html>

@@ -12,6 +12,7 @@ inner.append(logo,old);bar.append(inner,nav);body.prepend(bar);
 const links=[...nav.children];
 links.forEach((a,i)=>{a.setAttribute('aria-label',a.textContent);a.textContent=['試合一覧','個人成績','選手別','成績推移','タイトル','対戦別'][i]});
 const analytics=el('a','分析');analytics.href='analysis.html';if(body.matches('.nz-analysis'))analytics.setAttribute('aria-current','page');nav.append(analytics);
+const matchup=el('a','相手カルテ');matchup.href='matchup.html';nav.append(matchup);
 if($('ranksection')){
  const active=()=>links.forEach((a,i)=>{if(i===(location.hash==='#ranksection'?4:1))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  active();window.addEventListener('hashchange',active);

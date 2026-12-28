@@ -1,0 +1,16 @@
+.innings-filters{grid-template-columns:minmax(100px,1fr) minmax(130px,2fr) minmax(200px,1.8fr);align-items:end}
+.side-switch{display:flex;gap:4px;padding:3px;background:#e6eef0;border-radius:8px}
+.side-switch button{flex:1;border:0;border-radius:6px;min-height:44px;padding:8px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.side-switch button[aria-pressed=true]{background:var(--green);color:#fff}
+[data-side="1"] .side-switch button[aria-pressed=true]{background:#9c5039}
+.innings-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.comparisons{display:grid;grid-template-columns:1fr 1fr;gap:12px}.comparisons section{margin:0 0 12px;min-width:0}
+.inning-stat{padding:12px 0;border-top:1px solid var(--line)}.inning-stat:first-child{border-top:0}
+.inning-stat-title{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.inning-stat-title strong{font-size:15px}.inning-stat-title b{font-size:23px;color:var(--green)}
+[data-side="1"] .inning-stat-title b{color:#9c5039}
+.inning-stat .track{margin:5px 0 8px;height:13px}[data-side="1"] .inning-stat .track span{background:#be795b}
+.inning-stat-values{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;font-size:12px;color:var(--muted)}.inning-stat-values strong{display:block;color:var(--ink);font-size:16px}
+.section-heading{display:flex;justify-content:space-between;gap:8px;align-items:center}.section-heading h2{margin:0}.section-heading label{font-size:12px;white-space:nowrap}.section-heading select{padding:7px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);font:inherit;min-height:40px}
+.exclusions{background:white;padding:12px 16px;border-radius:9px;border:1px solid var(--line);margin:12px 0;color:var(--muted);font-size:12px}.exclusions summary{cursor:pointer;font-size:13px;color:var(--ink);font-weight:700}.exclusions p{margin-top:9px}
+.point-cell{font-weight:750;color:var(--green)}[data-side="1"] .point-cell{color:#9c5039}
+@media(max-width:700px){.innings-filters{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.side-switch{grid-column:1/-1}.comparisons{grid-template-columns:1fr;gap:0}.innings-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.innings-kpis .metric:first-child{grid-column:auto}.section-heading{flex-wrap:wrap}.inning-stat-values{font-size:11px}}

@@ -1,7 +1,7 @@
 /* 野澤の足跡 V2.7: read-only matchup analysis, existing public schema. */
 const NZMatchup=(()=>{
 'use strict';
-const key=name=>String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ja');
+const key=name=>String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ja').replace(/^red\s*fingers$/,'redfingers');
 const cmp=(a,b)=>day(b.date).localeCompare(day(a.date))||Number(b.id.slice(1))-Number(a.id.slice(1));
 const ratio=(n,d)=>d>0?n/d:null;
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
@@ -13,7 +13,7 @@ function groups(games,scope='all'){
   if(scope!=='all'&&year(g.date)!==scope)continue;
   const k=key(g.opponent);
   if(!k)continue; // unnamed opponents are not assumed to be one team
-  if(!map.has(k))map.set(k,{key:k,name:g.opponent,games:[]});
+  if(!map.has(k))map.set(k,{key:k,name:k==='redfingers'?'REDFINGERS':g.opponent,games:[]});
   map.get(k).games.push(g);
  }
  return [...map.values()];
@@ -75,7 +75,7 @@ function tendencies(games){
  return {counts,numbers:[...numbers.values()].sort((a,b)=>a.n-b.n),recorded,complete,gameCount,swungPA,firstTwo,firstSwingAvg:ratio(firstSwingSum,swungPA),firstSwingRate:ratio(numbers.get(1)?.swings||0,complete),firstTwoRate:ratio(firstTwo,complete),totalPitches:counts.reduce((s,c)=>s+c.pitches,0),totalSwings:counts.reduce((s,c)=>s+c.swings,0)};
 }
 function report(site,opponent,scope='all',all=aggregate(site.catalog,site.imported).selected){
- const g=groups(all,scope).find(x=>x.key===opponent);
+ const g=groups(all,scope).find(x=>x.key===key(opponent));
  const games=g?.games||[],ids=new Set(games.map(g=>g.id));
  const r=aggregate({...site.catalog,games:site.catalog.games.filter(g=>ids.has(g.id))},new Map([...site.imported].filter(([id])=>ids.has(id))));
  const detailed=games.filter(g=>g.recorded&&!g.x.finalScore);

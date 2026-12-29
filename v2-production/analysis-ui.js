@@ -72,12 +72,12 @@ function drawDirection(host,games,rows,{team='0',pid='',title='',showPlayer=true
 function opponentKey(name){
  const k=String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ja');
  // Known spelling variants in the public ledger. Do not merge other names by similarity.
- return !k?'__unnamed__':k==='red fingers'||k==='redfingers'?'named:redfingers':'named:'+k;
+ return !k?'__unnamed__':/^red\s*fingers$/.test(k)?'named:redfingers':'named:'+k;
 }
 function opponentChoice(games,value=''){
  const groups=new Map();
  for(const g of games){
-  const k=opponentKey(g.opponent),name=k==='named:redfingers'?'RED FINGERS':String(g.opponent??'').trim()||'対戦相手未登録';
+  const k=opponentKey(g.opponent),name=k==='named:redfingers'?'REDFINGERS':String(g.opponent??'').trim()||'対戦相手未登録';
   const v=groups.get(k)||{key:k,name,total:0,detail:0};
   v.total++;if(g.recorded)v.detail++;groups.set(k,v);
  }

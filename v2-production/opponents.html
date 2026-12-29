@@ -13,10 +13,10 @@
 <div id="staticInfo" role="status" style="padding:10px 14px;background:#e7f1ff;color:#23466d;text-align:center;font:13px system-ui">公開データを読み込み中…</div><style>@media print{#staticInfo{display:none!important}}</style>
 <header><a href="index.html">← 試合一覧に戻る</a><h1>対戦相手別の通算戦績</h1><p>対戦数・勝敗・得失点差と過去の試合をまとめて確認</p></header>
 <main><nav class="nz-nav no-print" aria-label="サイト内ナビゲーション"><a href="index.html">試合一覧</a><a href="stats.html">個人成績</a><a href="player.html">選手別成績</a><a href="trends.html">成績推移</a><a href="stats.html#ranksection">タイトル・歴代記録</a><a href="opponents.html" aria-current="page">対戦相手別戦績</a><a href="../index.html" class="nz-return">従来サイトへ戻る</a></nav>
-<details class="notice"><summary>集計方法・チーム名の扱い</summary>Ver.2の共通試合台帳・公開記録を使用します。詳細未登録でも確定スコアは集計します。全角・半角、英字の大小、前後・連続空白を正規化しますが、別名の自動統合はしません。対戦相手名が空欄の試合は未登録としてまとめます。</details>
+<details class="notice"><summary>集計方法・チーム名の扱い</summary>Ver.2の共通試合台帳・公開記録を使用します。詳細未登録でも確定スコアは集計します。全角・半角、英字の大小、前後・連続空白を正規化しますが、REDFINGERSの既知の表記揺れのみ統一し、その他の別名の自動統合はしません。対戦相手名が空欄の試合は未登録としてまとめます。</details>
 <h2 class="section-heading">表示条件</h2>
 <div class="card filters">
- <div><label for="search">対戦相手名</label><input id="search" type="search" placeholder="例：Redfingers、ホーミーズ" autocomplete="off"></div>
+ <div><label for="search">対戦相手名</label><input id="search" type="search" placeholder="例：REDFINGERS、ホーミーズ" autocomplete="off"></div>
  <div><label for="year">集計期間</label><select id="year"><option value="all">通算（全年度）</option></select></div>
  <div><label for="sort">並び順</label><select id="sort"><option value="games">対戦数が多い順</option><option value="recent">最終対戦日が新しい順</option><option value="rate">勝率が高い順</option><option value="name">対戦相手名順</option></select></div>
 </div>
@@ -27,13 +27,13 @@
 <div class="footer">野澤ナイン｜野澤の足跡</div>
 </main>
 <script src="merge.js"></script>
-<script src="site-data.js"></script>
+<script src="site-data.js?v=333"></script>
 <script>
 'use strict';
 let sourceGames=[];
 const $=id=>document.getElementById(id);
 const esc=value=>{const div=document.createElement('div');div.textContent=String(value??'');return div.innerHTML;};
-const opponentKey=name=>String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ja');
+const opponentKey=name=>String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ja').replace(/^red\s*fingers$/,'redfingers');
 const fmtNum=n=>Number(n).toLocaleString('ja-JP');
 const safeScore=v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):null;
 const dtf=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});

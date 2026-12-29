@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポスターアーカイブ｜野澤の足跡</title>
+<link rel="stylesheet" href="matchup.css?v=271">
+<style>
+main{max-width:1180px}.intro{margin:3px 0 14px;color:var(--muted)}
+.archive-tools{display:grid;grid-template-columns:minmax(180px,1.6fr) minmax(115px,.7fr) minmax(140px,.85fr) auto;gap:12px;align-items:end}
+.archive-tools label{display:grid;gap:4px;font-weight:650;font-size:12px}
+input,select,button,.download{font:inherit;border:1px solid #b8cdd4;border-radius:7px;min-height:42px;padding:8px 12px;background:#fff;color:var(--ink)}
+button,.download{cursor:pointer;font-weight:700}
+input:focus-visible{outline:3px solid #3984c2;outline-offset:2px}
+#status{display:block;margin:10px 0;color:var(--muted)}
+.poster-year{display:flex;align-items:center;gap:12px;font-size:20px;margin:22px 0 10px}
+.poster-year:after{content:"";height:1px;background:var(--line);flex:1}
+.poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,325px),1fr));gap:16px}
+.poster-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 2px 5px #172b390d;display:flex;flex-direction:column}
+.poster-open{display:block;width:100%;padding:14px;background:#e3eaee;border:0;border-radius:0;min-height:0;position:relative}
+.poster-open img{display:block;width:100%;height:365px;object-fit:contain;filter:drop-shadow(0 3px 5px #102c4033)}
+.poster-open span{position:absolute;bottom:22px;right:20px;color:#fff;background:#102c40dd;padding:4px 9px;border-radius:5px;font-size:12px;font-weight:700}
+.poster-details{padding:15px 16px 16px;display:flex;flex-direction:column;flex:1}
+.poster-meta{font-size:12px;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.category{background:#e5f1ed;color:#006858;border-radius:4px;padding:2px 7px}
+.poster-details h3{font-size:18px;margin:9px 0 3px;line-height:1.45;overflow-wrap:anywhere}
+.poster-details p{margin:4px 0 15px;color:#45606c;overflow-wrap:anywhere}
+.downloads{margin-top:auto;display:flex;flex-wrap:wrap;gap:7px}
+.download{display:inline-flex;gap:5px;align-items:center;text-decoration:none;color:var(--green);justify-content:center;flex:1}
+.download.primary{color:white;background:var(--green);border-color:var(--green)}
+.download:hover{filter:brightness(.94)}
+#viewer{width:min(94vw,850px);max-height:94vh;border:0;border-radius:12px;padding:0;background:#fff;color:var(--ink);box-shadow:0 10px 40px #0005}
+#viewer::backdrop{background:#091a28c7}.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.viewer-head h2{font-size:16px;margin:0}.viewer-img{width:100%;max-height:72vh;object-fit:contain;display:block;background:#dfe7ec;padding:8px}.viewer-links{padding:12px 16px;display:flex;gap:8px}
+@media(max-width:700px){.archive-tools{grid-template-columns:1fr 1fr;gap:7px}.archive-tools label:first-child{grid-column:1/-1}.archive-tools button{grid-column:1/-1}.poster-open img{height:390px}.poster-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.poster-year{font-size:18px}.intro{font-size:13px}}
+@media(max-width:370px){.poster-open img{height:340px}}
+@media print{.archive-tools{display:none}}
+</style></head><body>
+<header class="club"><div class="brand-row"><a class="brand" href="index.html"><span class="diamond"></span>野澤の足跡 <small>NOZAWA NINE</small></a><a href="../index.html">旧サイト ↗</a></div>
+<nav aria-label="サイト内ナビゲーション"><a href="index.html">試合一覧</a><a href="stats.html">個人成績</a><a href="player.html">選手別</a><a href="trends.html">成績推移</a><a href="stats.html#ranksection">タイトル</a><a href="opponents.html">対戦別</a><a href="analysis.html">分析</a><a href="matchup.html">相手カルテ</a><a href="posters.html" aria-current="page" aria-label="ポスターアーカイブ">ポスター</a></nav></header>
+<main><h1>ポスターアーカイブ</h1><p class="intro">野澤ナインが制作・掲載してきたポスターを振り返る。</p>
+<section class="archive-tools" aria-label="絞り込み">
+<label>ポスター名・内容<input id="posterSearch" type="search" placeholder="キーワードで検索"></label>
+<label>年度<select id="posterYear"><option value="">すべての年度</option></select></label>
+<label>種類<select id="posterCategory"><option value="">すべての種類</option></select></label>
+<button id="posterReset" type="button">条件を解除</button>
+</section>
+<p id="status" role="status" aria-live="polite">ポスターを読み込み中…</p>
+<div id="gallery"></div>
+<noscript>ポスターの表示にはJavaScriptが必要です。</noscript>
+</main>
+<dialog id="viewer" aria-labelledby="viewerTitle"><div class="viewer-head"><h2 id="viewerTitle"></h2><button type="button" id="closeViewer">閉じる ×</button></div><img class="viewer-img" id="viewerImage" alt=""><div class="viewer-links" id="viewerLinks"></div></dialog>
+<script src="poster-core.js?v=340"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),n=(tag,t,cl)=>{const e=document.createElement(tag);if(t)e.textContent=t;if(cl)e.className=cl;return e;};
+const year=$('posterYear'),category=$('posterCategory'),search=$('posterSearch'),status=$('status'),gallery=$('gallery'),dialog=$('viewer');
+let archive,focused=null;
+function links(p){const wrap=n('div','','downloads');for(const [key,label] of [['image','画像を保存'],['pdf','PDFを保存']]){if(!p[key])continue;const a=n('a',label,'download '+(key==='image'?'primary':''));a.href=NZPoster.asset(p,key);a.download=p[key];wrap.append(a);}return wrap;}
+function open(p,button){focused=button;$('viewerTitle').textContent=p.title;const image=$('viewerImage');image.src=NZPoster.asset(p,'image');image.alt=p.title;$('viewerLinks').replaceChildren(links(p));if(typeof dialog.showModal==='function'){dialog.showModal();$('closeViewer').focus()}else window.open(p.image,'_blank','noopener');}
+$('closeViewer').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{if(focused?.isConnected)focused.focus();$('viewerImage').removeAttribute('src')});
+function render(){
+ const shown=NZPoster.select(archive,{year:year.value,category:category.value,search:search.value});
+ gallery.replaceChildren();status.textContent=shown.length+' / '+archive.posters.length+' 件のポスター';
+ if(!shown.length){gallery.append(n('p','条件に一致するポスターがありません。','empty'));return}
+ let lastYear=null,grid;
+ for(const p of shown){
+  if(p.year!==lastYear){lastYear=p.year;gallery.append(n('h2',p.year+'年','poster-year'));grid=n('div','','poster-grid');gallery.append(grid);}
+  const card=n('article','','poster-card'),button=n('button','','poster-open');button.type='button';button.setAttribute('aria-label',p.title+'を拡大表示');
+  const img=n('img');img.src=NZPoster.asset(p,'thumbnail');img.alt=p.title;img.loading='lazy';img.decoding='async';img.onerror=()=>{if(img.getAttribute('src')!==p.image)img.src=p.image;else{img.onerror=null;img.alt='画像を読み込めません。保存リンクから開いてください。'}};button.append(img,n('span','拡大表示'));button.onclick=()=>open(p,button);
+  const details=n('div','','poster-details'),meta=n('div','','poster-meta');meta.append(n('span',p.category,'category'),n('time',p.date.slice(0,7).replace('-','年')+'月'));meta.lastChild.dateTime=p.date;
+  details.append(meta,n('h3',p.title));if(p.description)details.append(n('p',p.description));details.append(links(p));card.append(button,details);grid.append(card);
+ }
+}
+NZPoster.load().then(data=>{
+ archive=data;
+ [...new Set(data.posters.map(p=>p.year))].sort((a,b)=>b-a).forEach(y=>year.add(new Option(y+'年',String(y))));
+ [...new Set(data.posters.map(p=>p.category))].sort((a,b)=>a.localeCompare(b,'ja')).forEach(c=>category.add(new Option(c,c)));
+ [year,category].forEach(e=>e.addEventListener('change',render));search.addEventListener('input',render);
+ $('posterReset').onclick=()=>{year.value=category.value=search.value='';render();search.focus()};
+ render();
+}).catch(e=>{status.textContent=e.message+' ページを再読み込みしてください。';status.setAttribute('role','alert')});
+</script></body></html>

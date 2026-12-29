@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ポスター登録準備｜野澤の足跡</title><link rel="stylesheet" href="matchup.css?v=271">
+<style>
+main{max-width:760px}.adminform{display:grid;gap:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.adminform label{font-weight:700;display:grid;gap:4px}.adminform input,.adminform select,.adminform textarea,.adminform button{font:inherit;min-height:42px;padding:8px;border-radius:7px;border:1px solid #b8cdd4;color:var(--ink);background:white;width:100%}.adminform textarea{resize:vertical;min-height:72px}.adminform button{background:var(--green);color:white;font-weight:700;cursor:pointer}.adminform button:disabled{opacity:.6;cursor:default}.adminform small{font-weight:400;color:var(--muted)}.previewimg{display:block;max-width:100%;max-height:260px;margin:8px auto}.steps li{margin:6px 0}.result{background:#e5f1ed;padding:12px;border-radius:7px;margin:12px 0;color:#125e56;white-space:pre-wrap}@media(max-width:480px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<header class="club"><div class="brand-row"><a class="brand" href="index.html">野澤の足跡 <small>NOZAWA NINE</small></a><a href="posters.html">アーカイブへ戻る</a></div></header>
+<main><h1>ポスター登録準備</h1><p class="note">管理者用：登録用ZIPを作成するページです。ここでは公開サイトを直接変更しません。GitHubへのアップロードはリポジトリの編集権限が必要です。</p>
+<section><h2>追加するポスター</h2>
+<form id="form" class="adminform">
+<label>タイトル<input name="title" id="title" required maxlength="100" placeholder="例：2027年1月 活動予定"></label>
+<div class="row"><label>対象年度<input name="year" id="year" type="number" required min="1900" max="9998"></label><label>掲載日<input name="date" id="date" type="date" required></label></div>
+<label>種類<select id="category" required></select></label>
+<label>説明（任意）<textarea id="description" maxlength="500" placeholder="ポスターの内容"></textarea></label>
+<label>ポスター画像（必須）<input id="image" type="file" accept="image/png,image/jpeg,image/webp" required><small>PNG・JPEG・WebP／20MB以下</small></label>
+<img id="preview" class="previewimg" alt="選択したポスター" hidden>
+<label>印刷用PDF（任意）<input id="pdf" type="file" accept="application/pdf,.pdf"><small>20MB以下</small></label>
+<button type="submit" id="prepare">登録用ZIPを作成・保存</button>
+</form><p id="message" role="status" aria-live="polite"></p>
+</section>
+<section><h2>公開する手順</h2><ol class="steps">
+<li>上のフォームでポスターを選択し、登録用ZIPを保存する。</li><li>ZIPを展開する（ZIPそのものはアップロードしない）。</li><li><a href="https://github.com/nozawa-nine/nozawa-no-ashiato/upload/main/v2-production" target="_blank" rel="noopener">GitHubの公開フォルダへのアップロード画面</a> を開き、展開したすべてのファイルをアップロードする。</li><li>Commit changesを実行し、公開後に<a href="posters.html">ポスターアーカイブ</a>を確認する。</li></ol><p class="note">登録用ZIPの作成直前に現行一覧を取得し、過去のポスターを残したまま1件追加します。別の登録作業が同時に行われた場合は、ZIPを作成し直してからアップロードしてください。</p></section></main>
+<script src="poster-core.js?v=340"></script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),enc=new TextEncoder(),limit=20*1024*1024;
+const localDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+$('date').value=localDay;$('year').value=localDay.slice(0,4);NZPoster.categories.forEach(c=>$('category').add(new Option(c,c)));
+let previewURL='';
+$('image').addEventListener('change',()=>{if(previewURL)URL.revokeObjectURL(previewURL);const file=$('image').files[0];$('preview').hidden=!file;if(file){previewURL=URL.createObjectURL(file);$('preview').src=previewURL}});
+const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
+const crcTable=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+function crc32(b){let c=0xffffffff;for(const x of b)c=crcTable[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function zip(files){
+ let offset=0,cdsize=0,local=[],central=[];
+ for(const f of files){
+  const name=enc.encode(f.name),bytes=f.bytes,crc=crc32(bytes);
+  const h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,0x21,true);v.setUint32(14,crc,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true);
+  local.push(h,name,bytes);
+  const a=new Uint8Array(46),z=new DataView(a.buffer);z.setUint32(0,0x02014b50,true);z.setUint16(4,20,true);z.setUint16(6,20,true);z.setUint16(8,0x800,true);z.setUint16(14,0x21,true);z.setUint32(16,crc,true);z.setUint32(20,bytes.length,true);z.setUint32(24,bytes.length,true);z.setUint16(28,name.length,true);z.setUint32(42,offset,true);
+  central.push(a,name);cdsize+=a.length+name.length;offset+=h.length+name.length+bytes.length;
+ }
+ const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdsize,true);e.setUint32(16,offset,true);
+ return new Blob([...local,...central,end],{type:'application/zip'});
+}
+async function thumbnail(file){const u=URL.createObjectURL(file);try{
+ const image=new Image();image.src=u;await image.decode();if(!image.naturalWidth||!image.naturalHeight)throw Error('画像を開けません。');
+ const scale=Math.min(1,850/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+ return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('サムネイル生成に失敗しました。')),'image/png'));
+ }finally{URL.revokeObjectURL(u)}}
+$('form').onsubmit=async e=>{
+ e.preventDefault();const b=$('prepare'),msg=$('message');b.disabled=true;msg.className='';msg.textContent='現行一覧を読み込み、登録用ファイルを準備しています…';
+ try{
+  const title=$('title').value.trim(),year=Number($('year').value),date=$('date').value,category=$('category').value,description=$('description').value.trim(),image=$('image').files[0],pdf=$('pdf').files[0];
+  if(!title||!image||!types[image.type]||image.size<1||image.size>limit)throw Error('20MB以下のPNG・JPEG・WebP画像を指定してください。');
+  if(pdf&&(pdf.size<5||pdf.size>limit||new TextDecoder().decode(await pdf.slice(0,5).arrayBuffer())!=='%PDF-'))throw Error('20MB以下の有効なPDFを指定してください。');
+  const thumb=await thumbnail(image),manifest=await NZPoster.load(),old=manifest.posters.length;
+  let id=year+'-'+date.replaceAll('-','')+'-'+Date.now().toString(36);while(manifest.posters.some(p=>p.id===id))id+='a';
+  const prefix='poster-'+id,entry={id,year,date,title,category,description,image:prefix+'.'+types[image.type],thumbnail:prefix+'-thumb.png',...(pdf?{pdf:prefix+'.pdf'}:{})};
+  manifest.posters.push(entry);NZPoster.verify(manifest);
+  const files=[{name:'posters.json',bytes:enc.encode(JSON.stringify(manifest,null,2)+'\n')},{name:entry.image,bytes:new Uint8Array(await image.arrayBuffer())},{name:entry.thumbnail,bytes:new Uint8Array(await thumb.arrayBuffer())}];
+  if(pdf)files.push({name:entry.pdf,bytes:new Uint8Array(await pdf.arrayBuffer())});
+  const blob=zip(files),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=prefix+'-upload.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  msg.className='result';msg.textContent='登録用ZIPを作成しました。\n既存 '+old+'件を維持 → '+manifest.posters.length+'件\nZIPを展開し、'+files.length+'ファイルすべてをGitHubにアップロードしてください。まだ公開はされていません。';
+ }catch(err){msg.textContent='登録準備に失敗しました：'+err.message}finally{b.disabled=false}
+};
+</script></body></html>

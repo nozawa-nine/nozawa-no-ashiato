@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "posters": [
+    {
+      "id": "2026-thanks",
+      "year": 2026,
+      "date": "2026-12-30",
+      "title": "2026年 感謝ポスター",
+      "category": "年末のご挨拶",
+      "description": "一年間の感謝を込めて。2026年の対戦成績13試合・5勝8敗を掲載。",
+      "image": "poster-2026-thanks.png",
+      "thumbnail": "poster-2026-thanks-thumb.png",
+      "pdf": "poster-2026-thanks.pdf"
+    }
+  ]
+}

@@ -63,17 +63,19 @@ const NZPlays=(()=>{
  function sortable(t){
   const heads=Array.from(t.tHead.rows[0].cells),b=t.tBodies[0],base=Array.from(b.rows);
   function sort(){
+   const wrap=t.closest('.scroll'),left=wrap?.scrollLeft,top=wrap?.scrollTop;
+   const restore=()=>{if(wrap){wrap.scrollLeft=left;wrap.scrollTop=top}};
    const s=state[t.id];
    heads.forEach((h,i)=>{h.removeAttribute('aria-sort');if(s&&s.i===i)h.setAttribute('aria-sort',s.d===1?'ascending':'descending')});
-   if(!s){b.append(...base);return}
-   const val=r=>r.cells[s.i].textContent.trim();
-   const parse=v=>/^[+-]?(?:\d+\.?\d*|\.\d+)%?$/.test(v)?parseFloat(v):null;
+   if(!s){b.append(...base);restore();return}
+   const val=r=>r.cells[s.i].dataset.sortValue??r.cells[s.i].textContent.trim();
+   const parse=v=>/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%?$/i.test(v)?parseFloat(v):null;
    const sorted=base.slice().sort((a,b)=>{
     if(!s.i)return s.d*val(a).localeCompare(val(b),'ja');
     const x=parse(val(a)),y=parse(val(b));
     return x===null||y===null?Number(x===null)-Number(y===null):s.d*(x-y);
    });
-   b.append(...sorted);
+   b.append(...sorted);restore();
   }
   heads.forEach((h,i)=>{
    const button=document.createElement('button');button.type='button';button.className='sort7';button.textContent=h.textContent;
@@ -82,6 +84,7 @@ const NZPlays=(()=>{
    h.replaceChildren(button);
   });
   if(state[t.id])sort();
+  return (i,d=-1)=>{state[t.id]=i==null?null:{i,d};sort()};
  }
  return {collect,player,sortable,clock};
 })();

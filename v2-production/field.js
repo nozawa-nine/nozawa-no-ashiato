@@ -58,7 +58,7 @@ if(body.matches('.nz-stats,.nz-player')){
  for(const id of ['bat','pit']){
   const table=$(id),wrap=table.closest('.scroll');
   const tools=el('div','','metrics6 no-print');
-  const groups=id==='bat'?[['基本','打席 打数 安打 打点 得点 盗塁 打率 OPS'],['打撃','打席 打数 安打 二塁打 三塁打 本塁打 塁打 四球 死球 三振 犠打 犠飛 併殺 打点 打率 出塁率 長打率 OPS 出塁数 詳細打席数 平均被投球数'],['走塁','得点 盗塁 盗塁死 盗塁成功率 出塁数 得点率']]:[['基本','登板 投球回 被安打 与四球 奪三振 失点 自責点 防御率7回 防御率 WHIP']];
+  const groups=id==='bat'?[['基本','打席 打数 安打 打点 得点 盗塁 打率 OPS 得点圏打率'],['打撃','打席 打数 安打 二塁打 三塁打 本塁打 塁打 四球 死球 三振 犠打 犠飛 併殺 打点 打率 出塁率 長打率 OPS 出塁数 詳細打席数 平均被投球数 得点圏打率 得点圏打数 得点圏安打 状況確認打数'],['走塁','得点 盗塁 盗塁死 盗塁成功率 出塁数 得点率']]:[['基本','登板 投球回 被安打 与四球 奪三振 失点 自責点 防御率7回 防御率 WHIP 被安打率 ピンチ時被安打率 奪三振率7回 奪三振率9回']];
   groups.push(['全項目','']);
   let selected=0;
   function update(){
@@ -68,16 +68,15 @@ if(body.matches('.nz-stats,.nz-player')){
    const show=names.map((s,i)=>!i||!groups[selected][1]||wanted.includes(s)||s.startsWith('防御率')||['試合','年度','選手','記録状況'].includes(s));
    for(const tr of table.rows)for(const c of tr.cells)c.classList.toggle('skip6',show.filter(Boolean).length>1&&c.colSpan===1&&show[c.cellIndex]===false);
    [...tools.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
-   wrap.scrollLeft=0;
   }
-  groups.forEach(([s],i)=>tools.append(action(s,()=>{selected=i;update()})));
+  groups.forEach(([s],i)=>tools.append(action(s,()=>{selected=i;update();wrap.scrollLeft=0})));
   wrap.before(tools);new MutationObserver(update).observe(table,{childList:true,subtree:true});update();
  }
 }
 if($('ranksection')||body.matches('.nz-player')){
  const jumps=el('div','','jump6 no-print');if($('nxaPlayer')){const a=el('a','打球方向 ↓');a.href='#nxaPlayer';jumps.append(a)}if($('plate7')){const a=el('a','打席動画 ↓');a.href='#plate7';jumps.append(a)}
- for(const [id,label] of [['bat','打撃'],['pit','投手'],[$('ranksection')?'ranksection':'games',$('ranksection')?'タイトル':'試合別']]){
-  const section=$(id).closest('section');if(!section.id)section.id='jump-'+id;
+ for(const [id,label] of [['bat','打撃'],['resultMixSection','打席結果内訳'],['pit','投手'],['pitchResultMixSection','対戦結果内訳'],[$('ranksection')?'ranksection':'games',$('ranksection')?'タイトル':'試合別']]){
+  if(!$(id))continue;const section=$(id).closest('section');if(!section.id)section.id='jump-'+id;
   const a=el('a',label+' ↓');a.href='#'+section.id;jumps.append(a);
  }
  $('scope').closest('section').append(jumps);

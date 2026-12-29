@@ -1,4 +1,4 @@
-/* V3.3 — read-only statistics from published game summaries and verified PA frames. */
+/* V3.3.2 — read-only statistics from published game summaries and verified PA frames. */
 const NZPlayerMetrics = (() => {
  'use strict';
  const HITS = new Set(['single','double','triple','hr']);
@@ -58,7 +58,7 @@ const NZPlayerMetrics = (() => {
   return b;
  }
  function emptyCounts(){return Object.fromEntries(CATS.map(([k])=>[k,0]));}
- function blank(){return {pa:0,counts:emptyCounts(),batSituationPA:0,batRispPA:0,batRispCounts:emptyCounts(),pitchPA:0,pitchCounts:emptyCounts(),pitchSituationPA:0,pitchRispPA:0,pitchRispCounts:emptyCounts(),pitchConflicts:0,batAB:0,batH:0,batCheck:0,pitAB:0,pitH:0,pitCheck:0,baaAB:0,baaH:0,k:0,outs:0,batConflicts:0,baaInvalid:false,kInvalid:false,pitRecorded:false};}
+ function blank(){return {pa:0,counts:emptyCounts(),batSituationPA:0,batRispPA:0,batRispCounts:emptyCounts(),pitchPA:0,pitchCounts:emptyCounts(),pitchSituationPA:0,pitchRispPA:0,pitchRispCounts:emptyCounts(),pitchConflicts:0,batAB:0,batH:0,batCheck:0,pitAB:0,pitH:0,pitCheck:0,baaAB:0,baaH:0,k:0,outs:0,batConflicts:0,baaInvalid:false,kInvalid:false,pitRecorded:false,pipPitches:0,pipOuts:0,pipInvalid:false};}
  function calculate(games){
   const all=new Map(),get=id=>{if(!all.has(id))all.set(id,blank());return all.get(id)};
   for(const g of games){
@@ -88,6 +88,10 @@ const NZPlayerMetrics = (() => {
     a.pitRecorded=true;const partial=c?.partial||r.metrics?.partial||r.metrics?.unassigned;
     if(partial||!int(c?.AB)||!int(c?.H)||c.H>c.AB)a.baaInvalid=true;else{a.baaAB+=c.AB;a.baaH+=c.H;}
     if(partial||!int(c?.O)||!int(c?.K))a.kInvalid=true;else{a.k+=c.K;a.outs+=c.O;}
+    // P/IP uses a weighted total of pitches and outs, not an average of game rates.
+    // Unknown pitch counts or incomplete defensive records must not lower the rate.
+    if(c?.partial!==false||c?.pitchPartial!==false||r.metrics?.partial||x.gaps?.[1]===true||!int(c?.P)||!int(c?.O))a.pipInvalid=true;
+    else{a.pipPitches+=c.P;a.pipOuts+=c.O;}
    }
    // Pitcher outcome distribution uses BF (not AB) and matches the pitcher at the
    // decisive recorded play. Missing/ambiguous attribution remains unknown.
@@ -137,9 +141,10 @@ const NZPlayerMetrics = (() => {
   return all;
  }
  const batHead=['得点圏打率','得点圏打数','得点圏安打','状況確認打数'];
- const pitHead=['被安打率','ピンチ時被安打率','奪三振率7回','奪三振率9回','被打数','ピンチ時被打数','ピンチ時被安打','状況確認被打数'];
+ const pitHead=['被安打率','ピンチ時被安打率','奪三振率7回','奪三振率9回','被打数','ピンチ時被打数','ピンチ時被安打','状況確認被打数','平均投球数/回'];
  function batCells(a){return a?[fmt(rate(a.batH,a.batAB)),a.batCheck?a.batAB:'—',a.batCheck?a.batH:'—',a.batCheck]:batHead.map(()=> '—');}
- function pitCells(a){return a?.pitRecorded?[fmt(a.baaInvalid?null:rate(a.baaH,a.baaAB)),fmt(rate(a.pitH,a.pitAB)),fmt(a.kInvalid?null:rate(a.k*21,a.outs),2),fmt(a.kInvalid?null:rate(a.k*27,a.outs),2),a.baaInvalid?'—':a.baaAB,a.pitCheck?a.pitAB:'—',a.pitCheck?a.pitH:'—',a.pitCheck]:pitHead.map(()=> '—');}
+ function avgPitchPerInning(a){return fmt(a?.pitRecorded&&!a.pipInvalid?rate(a.pipPitches*3,a.pipOuts):null,1);}
+ function pitCells(a){return a?.pitRecorded?[fmt(a.baaInvalid?null:rate(a.baaH,a.baaAB)),fmt(rate(a.pitH,a.pitAB)),fmt(a.kInvalid?null:rate(a.k*21,a.outs),2),fmt(a.kInvalid?null:rate(a.k*27,a.outs),2),a.baaInvalid?'—':a.baaAB,a.pitCheck?a.pitAB:'—',a.pitCheck?a.pitH:'—',a.pitCheck,avgPitchPerInning(a)]:pitHead.map(()=> '—');}
  const E=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
  const pitchLabel={single:'被単打',double:'被二塁打',triple:'被三塁打',hr:'被本塁打',walk:'与四球',hbp:'与死球',k:'奪三振（振り逃げ含む）'};
  function mix(root,players,metrics,{scope='all',individual=false,pitching=false,focusMode=false,scrollLeft=0}={}){
@@ -233,6 +238,6 @@ const NZPlayerMetrics = (() => {
   draw();if(selected)sortTable(selected);wrap.scrollLeft=scrollLeft;
   if(conflicts)root.append(E('p',pitching?'一部の投手・試合で明細と公式集計数が一致しないため、該当分を不明または対象外としています。':'一部の試合で打席明細と集計数が一致しないため、その選手・試合は内訳から除外しています。','notice'));
  }
- return {calculate,batHead,pitHead,batCells,pitCells,mix,CATS};
+ return {calculate,batHead,pitHead,batCells,pitCells,avgPitchPerInning,mix,CATS};
 })();
 if(typeof module!=='undefined')module.exports=NZPlayerMetrics;

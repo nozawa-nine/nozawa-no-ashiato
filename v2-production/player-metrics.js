@@ -1,4 +1,4 @@
-/* V3.3.2 — read-only statistics from published game summaries and verified PA frames. */
+/* V3.3.4 — read-only statistics from published game summaries and verified PA frames. */
 const NZPlayerMetrics = (() => {
  'use strict';
  const HITS = new Set(['single','double','triple','hr']);
@@ -146,11 +146,25 @@ const NZPlayerMetrics = (() => {
  function avgPitchPerInning(a){return fmt(a?.pitRecorded&&!a.pipInvalid?rate(a.pipPitches*3,a.pipOuts):null,1);}
  function pitCells(a){return a?.pitRecorded?[fmt(a.baaInvalid?null:rate(a.baaH,a.baaAB)),fmt(rate(a.pitH,a.pitAB)),fmt(a.kInvalid?null:rate(a.k*21,a.outs),2),fmt(a.kInvalid?null:rate(a.k*27,a.outs),2),a.baaInvalid?'—':a.baaAB,a.pitCheck?a.pitAB:'—',a.pitCheck?a.pitH:'—',a.pitCheck,avgPitchPerInning(a)]:pitHead.map(()=> '—');}
  const E=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
+ // Official batter rates use AB and the OBP denominator, never total PA.
+ const batRateDefs=[['avg','打率','#147a70'],['obp','出塁率','#2d779d']];
+ function batterRates(p,a,risp){
+  const missing={numerator:null,denominator:null,value:null};
+  const empty={avg:missing,obp:missing};
+  if(!p||!a)return empty;
+  const c=risp?a.batRispCounts:p;
+  if(!risp&&(p.batPartial||a.batConflicts))return empty;
+  const ab=risp?a.batAB:c.AB,h=risp?a.batH:c.H,bb=risp?c.walk:c.BB,hbp=risp?c.hbp:c.HBP,sf=risp?c.sf:c.SF;
+  if(![ab,h].every(int)||h>ab)return empty;
+  const make=(numerator,denominator)=>({numerator,denominator,value:rate(numerator,denominator)});
+  return {avg:make(h,ab),obp:[bb,hbp,sf].every(int)?make(h+bb+hbp,ab+bb+hbp+sf):missing};
+ }
  const pitchLabel={single:'被単打',double:'被二塁打',triple:'被三塁打',hr:'被本塁打',walk:'与四球',hbp:'与死球',k:'奪三振（振り逃げ含む）'};
  function mix(root,players,metrics,{scope='all',individual=false,pitching=false,focusMode=false,scrollLeft=0}={}){
   root.replaceChildren();
   const risp=root.dataset.risp==='1';
   const cats=CATS.map(([k,l,c])=>[k,pitching?(pitchLabel[k]||l):l,c]);
+  const rateDefs=pitching?[]:batRateDefs;
   const fullPAKey=pitching?'pitchPA':'pa',fullCountKey=pitching?'pitchCounts':'counts',issueKey=pitching?'pitchConflicts':'batConflicts';
   const situationKey=pitching?'pitchSituationPA':'batSituationPA';
   const paKey=risp?(pitching?'pitchRispPA':'batRispPA'):fullPAKey;
@@ -158,7 +172,7 @@ const NZPlayerMetrics = (() => {
   const unit=pitching?'人':'打席',hitLabel=pitching?'被安打割合':'安打割合';
   const sampleLabel=(risp?'得点圏':'')+(pitching?'対戦打者':'打席');
   const allRows=players.map(p=>({p,a:metrics.get(p.id)})).filter(({a})=>a?.[fullPAKey]>0);
-  const rows=allRows.filter(({a})=>a[paKey]>0).map(({p,a},index)=>({p,n:a[paKey],counts:a[countKey],index}));
+  const rows=allRows.filter(({a})=>a[paKey]>0).map(({p,a},index)=>({p,n:a[paKey],counts:a[countKey],rates:pitching?{}:batterRates(p,a,risp),index}));
   const total=allRows.reduce((sum,r)=>sum+r.a[fullPAKey],0),verified=allRows.reduce((sum,r)=>sum+r.a[situationKey],0),shown=rows.reduce((sum,r)=>sum+r.n,0);
   const conflicts=players.some(p=>metrics.get(p.id)?.[issueKey]);
   const modes=E('div',null,'mix-modes');modes.setAttribute('role','group');modes.setAttribute('aria-label','得点圏フィルター');
@@ -180,51 +194,68 @@ const NZPlayerMetrics = (() => {
   // Keep the full-period category list when switching to RISP so an absent
   // selected result is a true 0% and the current comparison can be retained.
   const activeCats=cats.filter(([k])=>allRows.some(({a})=>a[fullCountKey][k]>0));
-  let selected=activeCats.some(([k])=>k===root.dataset.mixSelected)?root.dataset.mixSelected:'';
+  let selected=[...rateDefs,...activeCats].some(([k])=>k===root.dataset.mixSelected)?root.dataset.mixSelected:'';
   const legend=E('div',null,'mix-legend');legend.setAttribute('role','group');legend.setAttribute('aria-label','比較する結果');
   const buttons=new Map();
   function button(k,l,color){
    const item=E('button',null,'mix-key');item.type='button';item.dataset.category=k;
    item.setAttribute('aria-pressed',String(k===selected));
    if(color){const sw=E('i');sw.style.backgroundColor=color;sw.setAttribute('aria-hidden','true');item.append(sw);}
-   item.append(E('span',l));item.title=k?l+'を左端にして割合の高い順に表示':'元の順に戻す';
+   item.append(E('span',l));item.title=rateDefs.some(([key])=>key===k)?l+'の高い順に表示（正式な分母を使用）':k?l+'を左端にして割合の高い順に表示':'元の順に戻す';
    item.onclick=()=>{selected=selected===k?'':k;root.dataset.mixSelected=selected;draw();sortTable(selected);};
    buttons.set(k,item);legend.append(item);
   }
   button('','元の順');
+  for(const [k,label,color] of rateDefs)button(k,label,color);
   for(const [k,label,color] of activeCats)button(k,label,color);
   root.append(legend);
   const summary=E('p',null,'mix-status');summary.setAttribute('role','status');root.append(summary);
   const chart=E('div',null,'mix-chart');root.append(chart);
   const wrap=E('div',null,'scroll'),t=E('table');t.id=pitching?'pitchResultMix':'resultMix';wrap.append(t);root.append(wrap);
   const th=t.createTHead().insertRow();
-  for(const label of ['選手',sampleLabel,hitLabel,...cats.map(c=>c[1])])th.append(E('th',label));
+  for(const label of ['選手',sampleLabel,hitLabel,...rateDefs.map(c=>c[1]),...cats.map(c=>c[1])])th.append(E('th',label));
   const b=t.createTBody();
   function nameNode(p){
    const name=individual?E('span',p.name):E('a',p.name);
    if(!individual)name.href='player.html?playerId='+encodeURIComponent(p.id)+'&scope='+encodeURIComponent(scope);
    return name;
   }
-  for(const {p,n,counts} of rows){
+  for(const {p,n,counts,rates} of rows){
    const tr=b.insertRow();tr.insertCell().append(nameNode(p));tr.insertCell().textContent=n;
    const hits=[...HITS].reduce((sum,k)=>sum+counts[k],0);
-   for(const num of [hits,...cats.map(([k])=>counts[k])]){
-    const c=tr.insertCell();c.textContent=percent(num,n);c.title=num+' / '+n+' '+unit;c.dataset.sortValue=String(num/n);
+   function addProportion(num){const c=tr.insertCell();c.textContent=percent(num,n);c.title=num+' / '+n+' '+unit;c.dataset.sortValue=String(num/n);}
+   addProportion(hits);
+   for(const [k,label] of rateDefs){
+    const r=rates[k],c=tr.insertCell();c.textContent=fmt(r.value);
+    if(r.value!=null)c.dataset.sortValue=String(r.value);
+    c.title=r.denominator==null?'記録欠損・集計不整合などのため算出不可':label+' '+r.numerator+' / '+r.denominator;
    }
+   for(const [k] of cats)addProportion(counts[k]);
   }
   const sortBy=individual?null:NZPlays.sortable(t);
-  function sortTable(k){if(sortBy)sortBy(k?3+cats.findIndex(([key])=>key===k):null,-1);}
+  function sortTable(k){if(sortBy)sortBy(k?3+[...rateDefs,...cats].findIndex(([key])=>key===k):null,-1);}
   function draw(){
-   const chosen=activeCats.find(([k])=>k===selected);
+   const chosen=activeCats.find(([k])=>k===selected),chosenRate=rateDefs.find(([k])=>k===selected);
    const ordered=chosen?[chosen,...activeCats.filter(c=>c!==chosen)]:activeCats;
-   const sorted=chosen?[...rows].sort((a,b)=>b.counts[selected]/b.n-a.counts[selected]/a.n||a.index-b.index):rows;
+   const sorted=chosenRate?[...rows].sort((a,b)=>{
+    const x=a.rates[selected].value,y=b.rates[selected].value;
+    return (y??-1)-(x??-1)||a.index-b.index;
+   }):chosen?[...rows].sort((a,b)=>b.counts[selected]/b.n-a.counts[selected]/a.n||a.index-b.index):rows;
    for(const [k,btn] of buttons)btn.setAttribute('aria-pressed',String(k===selected));
-   summary.textContent=chosen?chosen[1]+'：割合の高い順（右側に選択項目の割合を表示）':'結果の色ラベルを押すと、その割合が高い順に比較できます。';
-   chart.className='mix-chart'+(chosen?' mix-selected':'');
+   summary.textContent=chosenRate?(selected==='avg'?'打率：安打 ÷ 打数（右端：安打／打数）':'出塁率：（安打＋四球＋死球）÷（打数＋四球＋死球＋犠飛）（右端：分子／分母）')+'。'+(risp?'得点圏の確認できた記録のみ。':'確認済み成績の合計。')+' 算出不可は —。':chosen?chosen[1]+'：割合の高い順（右側に選択項目の割合を表示）':'色ラベルを押すと、その指標が高い順に比較できます。';
+   chart.className='mix-chart'+(chosen||chosenRate?' mix-selected':'');
    chart.replaceChildren();
-   for(const {p,n,counts} of sorted){
+   for(const {p,n,counts,rates} of sorted){
     const row=E('div',null,'mix-row'),bar=E('div',null,'mix-bar');
     row.dataset.playerId=p.id;
+    if(chosenRate){
+     const [k,label,color]=chosenRate,r=rates[k],v=fmt(r.value),fraction=r.denominator==null?'—':r.numerator+'/'+r.denominator;
+     const detail=label+' '+v+'（'+fraction+'）';
+     bar.setAttribute('role','img');bar.setAttribute('aria-label',detail);bar.title=detail;
+     if(r.value>0){const seg=E('span',null,'mix-highlight');seg.dataset.category=k;seg.style.flexBasis=100*r.value+'%';seg.style.backgroundColor=color;seg.title=detail;bar.append(seg);}
+     const value=E('span',v,'mix-value'),sample=E('span',fraction,'mix-total');value.title=detail;sample.title=selected==='avg'?'安打数 / 打数':'出塁率の分子 / 分母';
+     row.append(nameNode(p),bar,value,sample);chart.append(row);continue;
+    }
     bar.setAttribute('role','img');bar.setAttribute('aria-label',ordered.filter(([k])=>counts[k]).map(([k,l])=>l+' '+percent(counts[k],n)).join('、'));
     for(const [k,l,color] of ordered){
      const num=counts[k];if(!num)continue;
@@ -238,6 +269,6 @@ const NZPlayerMetrics = (() => {
   draw();if(selected)sortTable(selected);wrap.scrollLeft=scrollLeft;
   if(conflicts)root.append(E('p',pitching?'一部の投手・試合で明細と公式集計数が一致しないため、該当分を不明または対象外としています。':'一部の試合で打席明細と集計数が一致しないため、その選手・試合は内訳から除外しています。','notice'));
  }
- return {calculate,batHead,pitHead,batCells,pitCells,avgPitchPerInning,mix,CATS};
+ return {calculate,batHead,pitHead,batCells,pitCells,avgPitchPerInning,mix,CATS,batterRates};
 })();
 if(typeof module!=='undefined')module.exports=NZPlayerMetrics;

@@ -1,4 +1,4 @@
-/* V3.3.4 — read-only statistics from published game summaries and verified PA frames. */
+/* V3.3.5 — read-only statistics from published game summaries and verified PA frames. */
 const NZPlayerMetrics = (() => {
  'use strict';
  const HITS = new Set(['single','double','triple','hr']);
@@ -58,7 +58,7 @@ const NZPlayerMetrics = (() => {
   return b;
  }
  function emptyCounts(){return Object.fromEntries(CATS.map(([k])=>[k,0]));}
- function blank(){return {pa:0,counts:emptyCounts(),batSituationPA:0,batRispPA:0,batRispCounts:emptyCounts(),pitchPA:0,pitchCounts:emptyCounts(),pitchSituationPA:0,pitchRispPA:0,pitchRispCounts:emptyCounts(),pitchConflicts:0,batAB:0,batH:0,batCheck:0,pitAB:0,pitH:0,pitCheck:0,baaAB:0,baaH:0,k:0,outs:0,batConflicts:0,baaInvalid:false,kInvalid:false,pitRecorded:false,pipPitches:0,pipOuts:0,pipInvalid:false};}
+ function blank(){return {pa:0,counts:emptyCounts(),batSituationPA:0,batRispPA:0,batRispCounts:emptyCounts(),pitchPA:0,pitchCounts:emptyCounts(),pitchSituationPA:0,pitchRispPA:0,pitchRispCounts:emptyCounts(),pitchConflicts:0,batAB:0,batH:0,batCheck:0,pitAB:0,pitH:0,pitCheck:0,baaAB:0,baaH:0,pobpN:0,pobpD:0,pobpInvalid:false,k:0,outs:0,batConflicts:0,baaInvalid:false,kInvalid:false,pitRecorded:false,pipPitches:0,pipOuts:0,pipInvalid:false};}
  function calculate(games){
   const all=new Map(),get=id=>{if(!all.has(id))all.set(id,blank());return all.get(id)};
   for(const g of games){
@@ -87,6 +87,8 @@ const NZPlayerMetrics = (() => {
     const a=get(id.slice(2)),c=r.counts;
     a.pitRecorded=true;const partial=c?.partial||r.metrics?.partial||r.metrics?.unassigned;
     if(partial||!int(c?.AB)||!int(c?.H)||c.H>c.AB)a.baaInvalid=true;else{a.baaAB+=c.AB;a.baaH+=c.H;}
+    if(partial||![c?.AB,c?.H,c?.BB,c?.HBP,c?.SF].every(int)||c.H>c.AB)a.pobpInvalid=true;
+    else{a.pobpN+=c.H+c.BB+c.HBP;a.pobpD+=c.AB+c.BB+c.HBP+c.SF;}
     if(partial||!int(c?.O)||!int(c?.K))a.kInvalid=true;else{a.k+=c.K;a.outs+=c.O;}
     // P/IP uses a weighted total of pitches and outs, not an average of game rates.
     // Unknown pitch counts or incomplete defensive records must not lower the rate.
@@ -159,12 +161,27 @@ const NZPlayerMetrics = (() => {
   const make=(numerator,denominator)=>({numerator,denominator,value:rate(numerator,denominator)});
   return {avg:make(h,ab),obp:[bb,hbp,sf].every(int)?make(h+bb+hbp,ab+bb+hbp+sf):missing};
  }
+ // Pitcher rates use the same official denominators as batter rates.
+ const pitRateDefs=[['avg','被打率','#147a70'],['obp','被出塁率','#2d779d']];
+ function pitcherRates(a,risp){
+  const missing={numerator:null,denominator:null,value:null};
+  const empty={avg:missing,obp:missing};
+  if(!a?.pitRecorded)return empty;
+  const make=(numerator,denominator)=>({numerator,denominator,value:rate(numerator,denominator)});
+  if(!risp)return {avg:a.baaInvalid?missing:make(a.baaH,a.baaAB),obp:a.pobpInvalid?missing:make(a.pobpN,a.pobpD)};
+  const c=a.pitchRispCounts,ab=a.pitAB,h=a.pitH;
+  // A missing or unmatched at-bat must not make a verified RISP OBP look better.
+  const classifiedAB=[...HITS,'k','groundI','groundO','groundU','flyI','flyO','flyU','line','error','fc','dp'].reduce((n,k)=>n+c[k],0);
+  const classifiedH=[...HITS].reduce((n,k)=>n+c[k],0);
+  const completeAB=classifiedAB===ab&&classifiedH===h&&c.unknown===0;
+  return {avg:make(h,ab),obp:completeAB?make(h+c.walk+c.hbp,ab+c.walk+c.hbp+c.sf):missing};
+ }
  const pitchLabel={single:'被単打',double:'被二塁打',triple:'被三塁打',hr:'被本塁打',walk:'与四球',hbp:'与死球',k:'奪三振（振り逃げ含む）'};
  function mix(root,players,metrics,{scope='all',individual=false,pitching=false,focusMode=false,scrollLeft=0}={}){
   root.replaceChildren();
   const risp=root.dataset.risp==='1';
   const cats=CATS.map(([k,l,c])=>[k,pitching?(pitchLabel[k]||l):l,c]);
-  const rateDefs=pitching?[]:batRateDefs;
+  const rateDefs=pitching?pitRateDefs:batRateDefs;
   const fullPAKey=pitching?'pitchPA':'pa',fullCountKey=pitching?'pitchCounts':'counts',issueKey=pitching?'pitchConflicts':'batConflicts';
   const situationKey=pitching?'pitchSituationPA':'batSituationPA';
   const paKey=risp?(pitching?'pitchRispPA':'batRispPA'):fullPAKey;
@@ -172,7 +189,7 @@ const NZPlayerMetrics = (() => {
   const unit=pitching?'人':'打席',hitLabel=pitching?'被安打割合':'安打割合';
   const sampleLabel=(risp?'得点圏':'')+(pitching?'対戦打者':'打席');
   const allRows=players.map(p=>({p,a:metrics.get(p.id)})).filter(({a})=>a?.[fullPAKey]>0);
-  const rows=allRows.filter(({a})=>a[paKey]>0).map(({p,a},index)=>({p,n:a[paKey],counts:a[countKey],rates:pitching?{}:batterRates(p,a,risp),index}));
+  const rows=allRows.filter(({a})=>a[paKey]>0).map(({p,a},index)=>({p,n:a[paKey],counts:a[countKey],rates:pitching?pitcherRates(a,risp):batterRates(p,a,risp),index}));
   const total=allRows.reduce((sum,r)=>sum+r.a[fullPAKey],0),verified=allRows.reduce((sum,r)=>sum+r.a[situationKey],0),shown=rows.reduce((sum,r)=>sum+r.n,0);
   const conflicts=players.some(p=>metrics.get(p.id)?.[issueKey]);
   const modes=E('div',null,'mix-modes');modes.setAttribute('role','group');modes.setAttribute('aria-label','得点圏フィルター');
@@ -242,7 +259,8 @@ const NZPlayerMetrics = (() => {
     return (y??-1)-(x??-1)||a.index-b.index;
    }):chosen?[...rows].sort((a,b)=>b.counts[selected]/b.n-a.counts[selected]/a.n||a.index-b.index):rows;
    for(const [k,btn] of buttons)btn.setAttribute('aria-pressed',String(k===selected));
-   summary.textContent=chosenRate?(selected==='avg'?'打率：安打 ÷ 打数（右端：安打／打数）':'出塁率：（安打＋四球＋死球）÷（打数＋四球＋死球＋犠飛）（右端：分子／分母）')+'。'+(risp?'得点圏の確認できた記録のみ。':'確認済み成績の合計。')+' 算出不可は —。':chosen?chosen[1]+'：割合の高い順（右側に選択項目の割合を表示）':'色ラベルを押すと、その指標が高い順に比較できます。';
+   const rateExplanation=pitching?(selected==='avg'?'被打率：被安打 ÷ 被打数（右端：被安打／被打数）':'被出塁率：（被安打＋与四球＋与死球）÷（被打数＋与四球＋与死球＋被犠飛）（右端：分子／分母）'):(selected==='avg'?'打率：安打 ÷ 打数（右端：安打／打数）':'出塁率：（安打＋四球＋死球）÷（打数＋四球＋死球＋犠飛）（右端：分子／分母）');
+   summary.textContent=chosenRate?rateExplanation+'。'+(risp?'得点圏の確認できた記録のみ。':'確認済み成績の合計。')+' 算出不可は —。':chosen?chosen[1]+'：割合の高い順（右側に選択項目の割合を表示）':'色ラベルを押すと、その指標が高い順に比較できます。';
    chart.className='mix-chart'+(chosen||chosenRate?' mix-selected':'');
    chart.replaceChildren();
    for(const {p,n,counts,rates} of sorted){
@@ -253,7 +271,7 @@ const NZPlayerMetrics = (() => {
      const detail=label+' '+v+'（'+fraction+'）';
      bar.setAttribute('role','img');bar.setAttribute('aria-label',detail);bar.title=detail;
      if(r.value>0){const seg=E('span',null,'mix-highlight');seg.dataset.category=k;seg.style.flexBasis=100*r.value+'%';seg.style.backgroundColor=color;seg.title=detail;bar.append(seg);}
-     const value=E('span',v,'mix-value'),sample=E('span',fraction,'mix-total');value.title=detail;sample.title=selected==='avg'?'安打数 / 打数':'出塁率の分子 / 分母';
+     const value=E('span',v,'mix-value'),sample=E('span',fraction,'mix-total');value.title=detail;sample.title=selected==='avg'?(pitching?'被安打数 / 被打数':'安打数 / 打数'):(pitching?'被出塁率の分子 / 分母':'出塁率の分子 / 分母');
      row.append(nameNode(p),bar,value,sample);chart.append(row);continue;
     }
     bar.setAttribute('role','img');bar.setAttribute('aria-label',ordered.filter(([k])=>counts[k]).map(([k,l])=>l+' '+percent(counts[k],n)).join('、'));
@@ -269,6 +287,6 @@ const NZPlayerMetrics = (() => {
   draw();if(selected)sortTable(selected);wrap.scrollLeft=scrollLeft;
   if(conflicts)root.append(E('p',pitching?'一部の投手・試合で明細と公式集計数が一致しないため、該当分を不明または対象外としています。':'一部の試合で打席明細と集計数が一致しないため、その選手・試合は内訳から除外しています。','notice'));
  }
- return {calculate,batHead,pitHead,batCells,pitCells,avgPitchPerInning,mix,CATS,batterRates};
+ return {calculate,batHead,pitHead,batCells,pitCells,avgPitchPerInning,mix,CATS,batterRates,pitcherRates};
 })();
 if(typeof module!=='undefined')module.exports=NZPlayerMetrics;
